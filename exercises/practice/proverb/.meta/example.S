@@ -40,13 +40,13 @@ copy:
 
 recite:
         lb      t0, 0(a1)               /* read input byte */
-        beqz    t0, .done               /* empty? */
+        beqz    t0, .Ldone              /* empty? */
 
         move    t3, a1                  /* first string */
         li      t5, '\n'
-        j       .next
+        j       .Lnext
 
-.write_line:
+.Lwrite_line:
         la      a2, for_want
         jal     t6, copy                /* subroutine call */
 
@@ -63,18 +63,18 @@ recite:
         jal     t6, copy                /* subroutine call */
         addi    a0, a0, 1               /* avoid overwriting newline */
 
-.next:
+.Lnext:
         move    t2, a1                  /* current string */
 
-.scan:
+.Lscan:
         lb      t0, 0(a1)               /* read input byte */
         addi    a1, a1, 1               /* increment input pointer */
-        bne     t0, t5, .scan           /* loop until newline */
+        bne     t0, t5, .Lscan          /* loop until newline */
 
         lb      t0, 0(a1)               /* first byte after newline */
-        bnez    t0, .write_line
+        bnez    t0, .Lwrite_line
 
-.write_final_line:
+.Lwrite_final_line:
         la      a2, and_all
         jal     t6, copy                /* subroutine call */
 
@@ -85,6 +85,6 @@ recite:
         jal     t6, copy                /* subroutine call */
         addi    a0, a0, 1               /* avoid overwriting newline */
 
-.done:
+.Ldone:
         sb      zero, 0(a0)
         ret

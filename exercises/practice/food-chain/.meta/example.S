@@ -40,7 +40,7 @@ copy:
 
 /* char *copy_n(char *dest, void *, void *, const char *source, size_t length); */
 copy_n:
-        beqz    a4, .copy_n_return
+        beqz    a4, .Lreturn
 
         lb      t0, 0(a3)
         addi    a3, a3, 1
@@ -49,7 +49,7 @@ copy_n:
         addi    a4, a4, -1
         j       copy_n
 
-.copy_n_return:
+.Lreturn:
         jalr    zero, 0(t6)             /* return */
 
 
@@ -61,7 +61,7 @@ recite:
         li      a6, 4                   /* spider */
         li      a5, '\n'
 
-.stanza:
+.Lstanza:
         la      a3, i_know
         jal     t6, copy                /* subroutine call */
 
@@ -89,14 +89,14 @@ recite:
         jal     t6, copy_n              /* subroutine call */
 
         li      t0, 2
-        beq     a1, t0, .next           /* first verse? */
+        beq     a1, t0, .Lnext          /* first verse? */
 
         li      t0, 16
-        beq     a1, t0, .next           /* last verse? */
+        beq     a1, t0, .Lnext          /* last verse? */
 
         move    t3, a1                  /* current animal */
 
-.explain:
+.Lexplain:
         la      a3, she_swallowed
         jal     t6, copy                /* subroutine call */
 
@@ -125,16 +125,16 @@ recite:
         sub     a4, t2, t1              /* length of animal string */
         jal     t6, copy_n              /* subroutine call */
 
-        bne     t3, a6, .stop           /* only spider wriggles */
+        bne     t3, a6, .Lstop          /* only spider wriggles */
 
         la      a3, that_wriggled
         jal     t6, copy                /* subroutine call */
 
-.stop:
+.Lstop:
         la      a3, stop
         jal     t6, copy                /* subroutine call */
 
-        bne     t3, a7, .explain        /* loop until fly */
+        bne     t3, a7, .Lexplain       /* loop until fly */
 
         la      a3, exclamations
         la      t0, exclamations_table
@@ -146,11 +146,11 @@ recite:
         sub     a4, t2, t1              /* length of exclamation string */
         jal     t6, copy_n              /* subroutine call */
 
-.next:
+.Lnext:
         sb      a5, 0(a0)               /* newline */
         addi    a0, a0, 1
         addi    a1, a1, 2
-        ble     a1, a2, .stanza
+        ble     a1, a2, .Lstanza
 
         sb      zero, -1(a0)
         ret

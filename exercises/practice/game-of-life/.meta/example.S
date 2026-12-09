@@ -29,23 +29,23 @@ tick:
         sw      s0, 0(sp)
         sw      s1, 4(sp)
         sw      s2, 8(sp)
-        beqz    a2, return              /* 0 rows? */
+        beqz    a2, .Lreturn            /* 0 rows? */
 
         move    s1, zero
         lw      s2, 0(a1)               /* read first row */
         addi    a1, a1, 4
 
-outer:
+.Louter:
         addi    a2, a2, -1
         move    s0, s1                  /* previous row */
         move    s1, s2                  /* current row */
         move    s2, zero
-        beqz    a2, process_row
+        beqz    a2, .Lprocess_row
 
         lw      s2, 0(a1)               /* read next row */
         addi    a1, a1, 4
 
-process_row:
+.Lprocess_row:
         move    t5, zero
         move    t6, zero
         move    t0, s0
@@ -59,9 +59,9 @@ process_row:
         andi    t4, t1, 1               /* first cell */
         add     a7, a7, t4
 
-        beqz    a3, write               /* zero columns? */
+        beqz    a3, .Lwrite             /* zero columns? */
 
-inner:
+.Linner:
         srli    t0, t0, 1               /* previous row, shifted */
         srli    t1, t1, 1               /* current row, shifted */
         srli    t2, t2, 1               /* next row, shifted */
@@ -84,14 +84,14 @@ inner:
         sll     a5, a5, t6
         or      t5, t5, a5
         addi    t6, t6, 1
-        bne     t6, a3, inner           /* remaining columns? */
+        bne     t6, a3, .Linner         /* remaining columns? */
 
-write:
+.Lwrite:
         sw      t5, 0(a0)               /* write row */
         addi    a0, a0, 4
-        bnez    a2, outer               /* remaining rows? */
+        bnez    a2, .Louter             /* remaining rows? */
 
-return:
+.Lreturn:
         lw      s2, 8(sp)               /* restore original register values */
         lw      s1, 4(sp)
         lw      s0, 0(sp)

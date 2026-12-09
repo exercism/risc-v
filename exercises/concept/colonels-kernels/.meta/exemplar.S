@@ -24,15 +24,15 @@ stock_value:
         mul     t0, a1, t0
         add     t0, a0, t0              # end
         li      t1, 0                   # total
-stock_value_loop:
-        beq     a0, t0, stock_value_done
+.Lstock_value_loop:
+        beq     a0, t0, .Lstock_value_done
         lw      t2, 4(a0)               # price_cents
         lw      t3, 8(a0)               # stock
         mul     t2, t2, t3
         add     t1, t1, t2
         addi    a0, a0, 12
-        j       stock_value_loop
-stock_value_done:
+        j       .Lstock_value_loop
+.Lstock_value_done:
         mv      a0, t1
         ret
 
@@ -42,15 +42,15 @@ items_in_aisle:
         mul     t0, a1, t0
         add     t0, a0, t0              # end
         li      t1, 0                   # matching items
-items_in_aisle_loop:
-        beq     a0, t0, items_in_aisle_done
+.Litems_in_aisle_loop:
+        beq     a0, t0, .Litems_in_aisle_done
         lh      t2, 0(a0)               # aisle
-        bne     t2, a2, items_in_aisle_next
+        bne     t2, a2, .Litems_in_aisle_next
         addi    t1, t1, 1
-items_in_aisle_next:
+.Litems_in_aisle_next:
         addi    a0, a0, 12
-        j       items_in_aisle_loop
-items_in_aisle_done:
+        j       .Litems_in_aisle_loop
+.Litems_in_aisle_done:
         mv      a0, t1
         ret
 
@@ -60,17 +60,17 @@ heaviest_crate:
         li      t1, 0                   # index of the heaviest so far
         li      t2, 1                   # index of the current crate
         addi    a0, a0, 12              # start at crate 1
-heaviest_crate_loop:
-        bge     t2, a1, heaviest_crate_done
+.Lheaviest_crate_loop:
+        bge     t2, a1, .Lheaviest_crate_done
         lw      t3, 4(a0)               # weight_grams
-        ble     t3, t0, heaviest_crate_next
+        ble     t3, t0, .Lheaviest_crate_next
         mv      t0, t3
         mv      t1, t2
-heaviest_crate_next:
+.Lheaviest_crate_next:
         addi    a0, a0, 12
         addi    t2, t2, 1
-        j       heaviest_crate_loop
-heaviest_crate_done:
+        j       .Lheaviest_crate_loop
+.Lheaviest_crate_done:
         mv      a0, t1
         ret
 
@@ -80,15 +80,15 @@ items_to_shelve:
         mul     t0, a1, t0
         add     t0, a0, t0              # end
         li      t1, 0                   # total items
-items_to_shelve_loop:
-        beq     a0, t0, items_to_shelve_done
+.Litems_to_shelve_loop:
+        beq     a0, t0, .Litems_to_shelve_done
         lh      t2, 8(a0)               # aisle
-        bne     t2, a2, items_to_shelve_next
+        bne     t2, a2, .Litems_to_shelve_next
         lh      t3, 0(a0)               # items
         add     t1, t1, t3
-items_to_shelve_next:
+.Litems_to_shelve_next:
         addi    a0, a0, 12
-        j       items_to_shelve_loop
-items_to_shelve_done:
+        j       .Litems_to_shelve_loop
+.Litems_to_shelve_done:
         mv      a0, t1
         ret

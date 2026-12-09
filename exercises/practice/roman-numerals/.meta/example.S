@@ -19,31 +19,31 @@
 
 /* char* digit(char *buffer, unsigned number, char ten, char five, char one); */
 digit:
-        beq     a1, t3, .nine
+        beq     a1, t3, .Lnine
 
-        beq     a1, t4, .four
+        beq     a1, t4, .Lfour
 
-        blt     a1, t5, .check
+        blt     a1, t5, .Lcheck
 
         sb      a3, 0(a0)               /* five */
         addi    a0, a0, 1
         addi    a1, a1, -5
-        j       .check
+        j       .Lcheck
 
-.unit:
+.Lunit:
         sb      a4, 0(a0)               /* one */
         addi    a0, a0, 1
         addi    a1, a1, -1
 
-.check:
-        bnez    a1, .unit
+.Lcheck:
+        bnez    a1, .Lunit
 
         ret
 
-.nine:
+.Lnine:
         move    a3, a2                  /* ten */
 
-.four:
+.Lfour:
         sb      a4, 0(a0)               /* one */
         sb      a3, 1(a0)               /* five (or ten) */
         addi    a0, a0, 2

@@ -16,54 +16,54 @@
 is_paired:
         move    t0, sp
         move    a1, a0
-        j       read
+        j       .Lread
 
-loop:
+.Lloop:
         li      t2, '['                 /* '[' is the expected opening character */
         li      t3, ']'                 /* when closing character ']' is found */
-        beq     t1, t3, close
+        beq     t1, t3, .Lclose
 
         li      t2, '{'                 /* '{' is the expected opening character */
         li      t3, '}'                 /* when closing character '}' is found */
-        beq     t1, t3, close
+        beq     t1, t3, .Lclose
 
         li      t2, '('                 /* '(' is the expected opening character */
         li      t3, ')'                 /* when closing character ')' is found */
-        beq     t1, t3, close
+        beq     t1, t3, .Lclose
 
         li      t2, '['
-        beq     t1, t2, open
+        beq     t1, t2, .Lopen
 
         li      t2, '{'
-        beq     t1, t2, open
+        beq     t1, t2, .Lopen
 
         li      t2, '('
-        beq     t1, t2, open
+        beq     t1, t2, .Lopen
 
-read:
+.Lread:
         lb      t1, 0(a1)               /* Load a character, */
         addi    a1, a1, 1               /* Increment the pointer */
-        bnez    t1, loop                /* if not end of string, continue loop. */
+        bnez    t1, .Lloop              /* if not end of string, continue loop. */
 
-restore:
+.Lrestore:
         sltu    a0, sp, t0
         xori    a0, a0, 1               /* Check if all brackets have matched. */
         move    sp, t0                  /* Restore original stack pointer. */
 
-return:
+.Lreturn:
         ret
 
-open:
+.Lopen:
         add     sp, sp, -8              /* Push character onto the stack */
         sb      t2, 0(sp)
-        j       read
+        j       .Lread
 
-close:
+.Lclose:
         sltu     a0, sp, t0             /* Set a0 to 1 if there are open brackets, otherwise 0. */
-        beqz     a0, return             /* If there are no open brackets, return. */
+        beqz     a0, .Lreturn           /* If there are no open brackets, return. */
 
         lb      t1, 0(sp)               /* Read the top opening bracket. */
-        bne     t1, t2, restore         /* If different from expected, restore stack and report no match. */
+        bne     t1, t2, .Lrestore       /* If different from expected, restore stack and report no match. */
 
         addi    sp, sp, 8               /* Pop opening character from stack. */
-        j       read
+        j       .Lread

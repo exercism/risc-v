@@ -5,15 +5,15 @@
 egg_count:
         move    t0, a0
         move    a0, zero
-        j       .check
+        j       .Lcheck
 
-.loop:
+.Lloop:
         addi    a0, a0, 1
         sub     t1, zero, t0
         and     t1, t0, t1
         sub     t0, t0, t1
 
-.check:
-        bnez    t0, .loop
+.Lcheck:
+        bnez    t0, .Lloop
 
         ret

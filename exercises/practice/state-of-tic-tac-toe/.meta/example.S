@@ -37,42 +37,42 @@ gamestate:
         move    t1, zero                /* bitset representing O marks on board */
         move    t2, zero                /* number of X marks on board */
         move    t3, zero                /* number of O marks on board */
-        j       .read
+        j       .Lread
 
-.update:
+.Lupdate:
         slli    t0, t0, 1
         slli    t1, t1, 1
-        beq     t4, a2, .x
-        bne     t4, a3, .read
+        beq     t4, a2, .Lx
+        bne     t4, a3, .Lread
 
-.o:
+.Lo:
         ori     t1, t1, 1
         addi    t3, t3, 1
-        j       .read
+        j       .Lread
 
-.x:
+.Lx:
         ori     t0, t0, 1
         addi    t2, t2, 1
 
-.read:
+.Lread:
         lb      t4, 0(a0)               /* read board */
         addi    a0, a0, 1
-        bnez    t4, .update
+        bnez    t4, .Lupdate
 
         add     t6, t2, t3              /* number of marks */
 
-        bgt     t3, t2, .invalid        /* number of O marks > number of X marks */
+        bgt     t3, t2, .Linvalid       /* number of O marks > number of X marks */
 
         addi    t3, t3, 1
-        bgt     t2, t3, .invalid        /* number of X marks > 1 + number of O */
+        bgt     t2, t3, .Linvalid       /* number of X marks > 1 + number of O */
 
         move    t2, zero                /* found win for X? */
         move    t3, zero                /* found win for O? */
 
-.read_line:
+.Lread_line:
         lh      t4, 0(a1)               /* read from lines */
         addi    a1, a1, 2
-        beqz    t4, .report
+        beqz    t4, .Lreport
 
         and     t5, t0, t4
         xor     t5, t5, t4
@@ -83,25 +83,25 @@ gamestate:
         xor     t5, t5, t4
         seqz    t5, t5
         or      t3, t3, t5
-        j       .read_line
+        j       .Lread_line
 
-.report:
+.Lreport:
         or      t4, t2, t3              /* has either player won? */
-        bnez    t4, .win
+        bnez    t4, .Lwin
 
         addi    t6, t6, -9
         seqz    a0, t6                  /* DRAW 1 if board is full, ONGOING 0 otherwise */
         ret
 
-.win:
-        beq     t2, t3, .invalid
+.Lwin:
+        beq     t2, t3, .Linvalid
 
         andi    t5, t6, 1               /* 1 if X made the last move */
-        bne     t2, t5, .invalid
+        bne     t2, t5, .Linvalid
 
         li      a0, WIN
         ret
 
-.invalid:
+.Linvalid:
         li      a0, INVALID
         ret

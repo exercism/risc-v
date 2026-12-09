@@ -7,27 +7,27 @@ is_armstrong_number:
         move    t0, a0
         move    t1, zero                /* digit count */
 
-.count:
+.Lcount:
         div     t0, t0, t6
         addi    t1, t1, 1
-        bnez    t0, .count
+        bnez    t0, .Lcount
 
         move    t0, a0
 
-.extract:
+.Lextract:
         remu    t2, t0, t6              /* digit */
         divu    t0, t0, t6
 
         li      t3, 1
         move    t4, t1
 
-.multiply:
+.Lmultiply:
         mul     t3, t3, t2
         addi    t4, t4, -1
-        bnez    t4, .multiply
+        bnez    t4, .Lmultiply
 
         sub     a0, a0, t3              /* subtract t2**t1 */
-        bnez    t0, .extract
+        bnez    t0, .Lextract
 
         sltiu   a0, a0, 1
         ret

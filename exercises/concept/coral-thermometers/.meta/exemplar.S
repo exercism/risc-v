@@ -19,15 +19,15 @@ coolest:
         add     t0, a0, t0              # end
         lh      t1, 0(a0)               # coolest so far
         addi    a0, a0, 2
-coolest_loop:
-        beq     a0, t0, coolest_done
+.Lcoolest_loop:
+        beq     a0, t0, .Lcoolest_done
         lh      t2, 0(a0)
-        bge     t2, t1, coolest_next
+        bge     t2, t1, .Lcoolest_next
         mv      t1, t2
-coolest_next:
+.Lcoolest_next:
         addi    a0, a0, 2
-        j       coolest_loop
-coolest_done:
+        j       .Lcoolest_loop
+.Lcoolest_done:
         mv      a0, t1
         ret
 
@@ -36,13 +36,13 @@ total_change:
         slli    t0, a1, 1
         add     t0, a0, t0              # end
         li      t1, 0                   # total
-total_change_loop:
-        beq     a0, t0, total_change_done
+.Ltotal_change_loop:
+        beq     a0, t0, .Ltotal_change_done
         lh      t2, 0(a0)
         add     t1, t1, t2
         addi    a0, a0, 2
-        j       total_change_loop
-total_change_done:
+        j       .Ltotal_change_loop
+.Ltotal_change_done:
         mv      a0, t1
         ret
 
@@ -52,15 +52,15 @@ deepest:
         add     t0, a0, t0              # end
         lhu     t1, 0(a0)               # deepest so far
         addi    a0, a0, 2
-deepest_loop:
-        beq     a0, t0, deepest_done
+.Ldeepest_loop:
+        beq     a0, t0, .Ldeepest_done
         lhu     t2, 0(a0)
-        ble     t2, t1, deepest_next
+        ble     t2, t1, .Ldeepest_next
         mv      t1, t2
-deepest_next:
+.Ldeepest_next:
         addi    a0, a0, 2
-        j       deepest_loop
-deepest_done:
+        j       .Ldeepest_loop
+.Ldeepest_done:
         mv      a0, t1
         ret
 
@@ -68,14 +68,14 @@ deepest_done:
 calibrate:
         slli    t0, a1, 1
         add     t0, a0, t0              # end
-calibrate_loop:
-        beq     a0, t0, calibrate_done
+.Lcalibrate_loop:
+        beq     a0, t0, .Lcalibrate_done
         lh      t1, 0(a0)
         add     t1, t1, a2
         sh      t1, 0(a0)
         addi    a0, a0, 2
-        j       calibrate_loop
-calibrate_done:
+        j       .Lcalibrate_loop
+.Lcalibrate_done:
         ret
 
 /* extern int32_t count_bleaching_risk(const int16_t *log, int32_t count, int32_t threshold); */
@@ -83,14 +83,14 @@ count_bleaching_risk:
         slli    t0, a1, 1
         add     t0, a0, t0              # end
         li      t1, 0                   # risky readings
-count_bleaching_risk_loop:
-        beq     a0, t0, count_bleaching_risk_done
+.Lcount_bleaching_risk_loop:
+        beq     a0, t0, .Lcount_bleaching_risk_done
         lh      t2, 0(a0)
-        blt     t2, a2, count_bleaching_risk_next
+        blt     t2, a2, .Lcount_bleaching_risk_next
         addi    t1, t1, 1
-count_bleaching_risk_next:
+.Lcount_bleaching_risk_next:
         addi    a0, a0, 2
-        j       count_bleaching_risk_loop
-count_bleaching_risk_done:
+        j       .Lcount_bleaching_risk_loop
+.Lcount_bleaching_risk_done:
         mv      a0, t1
         ret

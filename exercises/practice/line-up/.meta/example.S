@@ -19,29 +19,29 @@ format:
         call    copy_string             /* Output you... */
         move    t5, a0
 
-.write:
+.Lwrite:
         move    t1, a2
         divu    a2, t1, t4              /* divide number by 10 */
         remu    t0, t1, t4
         addi    t0, t0, '0'
         sb      t0, 0(a0)               /* Output digit */
         addi    a0, a0, 1
-        bnez    a2, .write
+        bnez    a2, .Lwrite
 
         move    t4, a0
 
-.reverse:
+.Lreverse:
         addi    t4, t4, -1
-        beq     t5, t4, .choose
+        beq     t5, t4, .Lchoose
 
         lb      t2, 0(t5)
         lb      t3, 0(t4)
         sb      t2, 0(t4)
         sb      t3, 0(t5)
         addi    t5, t5, 1
-        bne     t5, t4, .reverse
+        bne     t5, t4, .Lreverse
 
-.choose:
+.Lchoose:
         li      t1, '1'
         li      t2, '2'
         li      t3, '3'
@@ -50,39 +50,39 @@ format:
 
         la      a1, th
         lb      t6, -2(a0)              /* tens digit */
-        beq     t6, t1, suffix
+        beq     t6, t1, .Lsuffix
 
         lb      t6, -1(a0)              /* units digit */
-        beq     t6, t1, first
-        beq     t6, t2, second
-        beq     t6, t3, third
+        beq     t6, t1, .Lfirst
+        beq     t6, t2, .Lsecond
+        beq     t6, t3, .Lthird
 
-suffix:
+.Lsuffix:
         call    copy_string             /* Output th or st or nd or rd */
         la      a1, customer
         jal     copy_string             /* Output customer... */
         jr      a7                      /* Return to original caller */
 
-first:
+.Lfirst:
         la      a1, st
-        j       suffix
+        j       .Lsuffix
 
-second:
+.Lsecond:
         la      a1, nd
-        j       suffix
+        j       .Lsuffix
 
-third:
+.Lthird:
         la      a1, rd
-        j       suffix
+        j       .Lsuffix
 
 
-copy_more_chars:
+.Lcopy_more_chars:
         addi    a1, a1, 1
         addi    a0, a0, 1
 
 copy_string:
         lb      t0, 0(a1)
         sb      t0, 0(a0)
-        bnez    t0, copy_more_chars
+        bnez    t0, .Lcopy_more_chars
 
         ret

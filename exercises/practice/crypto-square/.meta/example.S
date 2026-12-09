@@ -7,36 +7,36 @@ ciphertext:
         move    t0, a1                  /* source pointer */
         li      t5, 10
         li      t6, 26
-        j       .scan
+        j       .Lscan
 
-.count:
+.Lcount:
         addi    t2, t1, -'0'
-        bltu    t2, t5,  .accept        /* digit? */
+        bltu    t2, t5,  .Laccept       /* digit? */
 
         ori     t1, t1, 32
         addi    t2, t1, -'a'
-        bgeu    t2, t6, .scan           /* non-letter? */
+        bgeu    t2, t6, .Lscan          /* non-letter? */
 
-.accept:
+.Laccept:
         add     a2, a2, 1
 
-.scan:
+.Lscan:
         lbu     t1, 0(t0)               /* read */
         addi    t0, t0, 1
-        bnez    t1, .count
+        bnez    t1, .Lcount
 
         sb      zero, 0(a0)
-        beqz    a2, .return             /* no alphanumeric characters? */
+        beqz    a2, .Lreturn            /* no alphanumeric characters? */
 
         move    a4, zero                /* number of input columns */
-        j       .square
+        j       .Lsquare
 
-.increment_columns:
+.Lincrement_columns:
         addi    a4, a4, 1
 
-.square:
+.Lsquare:
         mul     t2, a4, a4
-        blt     t2, a2, .increment_columns
+        blt     t2, a2, .Lincrement_columns
 
         addi    a3, a4, -1              /* number of input rows */
         mul     t2, a3, a4
@@ -51,40 +51,40 @@ ciphertext:
         sb      zero, 0(t2)
         li      t1, ' '
 
-.space:
+.Lspace:
         addi    t2, t2, -1
         sb      t1, 0(t2)
-        bne     t2, a0, .space
+        bne     t2, a0, .Lspace
 
         add     a3, a3, 1               /* number of output columns = number of input rows + 1 */
 
-.next_output_column:
+.Lnext_output_column:
         move    t3, a4                  /* number of output rows remaining */
         move    t4, zero
 
-.read:
+.Lread:
         lbu     t1, 0(a1)               /* read */
         addi    a1, a1, 1
         addi    t2, t1, -'0'
-        bltu    t2, t5, .write          /* digit? */
+        bltu    t2, t5, .Lwrite         /* digit? */
 
         ori     t1, t1, 32
         addi    t2, t1, -'a'
-        bgeu    t2, t6, .read           /* non-letter? */
+        bgeu    t2, t6, .Lread          /* non-letter? */
 
-.write:
+.Lwrite:
         add     a5, a0, t4
         sb      t1, 0(a5)
 
         addi    a2, a2, -1
-        beqz    a2, .return             /* no alphanumeric characters remain? */
+        beqz    a2, .Lreturn            /* no alphanumeric characters remain? */
 
         add     t4, t4, a3
         addi    t3, t3, -1
-        bnez    t3, .read
+        bnez    t3, .Lread
 
         addi    a0, a0, 1               /* next output column */
-        j       .next_output_column
+        j       .Lnext_output_column
 
-.return:
+.Lreturn:
         ret

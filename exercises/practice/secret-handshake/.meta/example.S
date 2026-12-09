@@ -33,25 +33,25 @@ jump:   .string "jump, "
 commands:
         move    t0, a0
         andi    t1, a1, REVERSE
-        bnez    t1, .reverse
+        bnez    t1, .Lreverse
 
         CONSIDER WINK wink
         CONSIDER DOUBLE double
         CONSIDER CLOSE close
         CONSIDER JUMP jump
-        beq     a0, t0, .return
+        beq     a0, t0, .Lreturn
 
-.strip:
+.Lstrip:
         sb      zero, -2(a0)
         ret
 
-.reverse:
+.Lreverse:
         CONSIDER JUMP jump
         CONSIDER CLOSE close
         CONSIDER DOUBLE double
         CONSIDER WINK wink
-        bne     a0, t0, .strip
+        bne     a0, t0, .Lstrip
 
-.return:
+.Lreturn:
         sb      zero, 0(a0)
         ret

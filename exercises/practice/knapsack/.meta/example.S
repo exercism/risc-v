@@ -15,40 +15,40 @@ maximum_value:
 
         move    t6, t0
 
-.clear:
+.Lclear:
         addi    t6, t6, -4
         sw      zero, 0(t6)
-        bne     t6, sp, .clear
+        bne     t6, sp, .Lclear
 
-.next_item:
-        beq     a1, a2, .return
+.Lnext_item:
+        beq     a1, a2, .Lreturn
 
         lw      t1, 0(a1)               /* item weight */
         slli    t1, t1, 2
         lw      t2, 4(a1)               /* item value */
         addi    a1, a1, 8
-        bgtu    t1, a0, .next_item      /* item weight > maximum weight ? */
+        bgtu    t1, a0, .Lnext_item     /* item weight > maximum weight ? */
 
         add     t3, sp, a0              /* address of table entry for maximum_weight */
         add     t3, t3, 4
         sub     t4, t3, t1
 
-.inner:
+.Linner:
         addi    t3, t3, -4
         addi    t4, t4, -4
         lw      t5, 0(t4)
         add     t5, t5, t2              /* add item value */
         lw      t6, 0(t3)
-        bgeu    t6, t5, .skip_update
+        bgeu    t6, t5, .Lskip_update
 
         sw      t5, 0(t3)               /* update table */
 
-.skip_update:
-        bne     sp, t4, .inner
+.Lskip_update:
+        bne     sp, t4, .Linner
 
-        j       .next_item
+        j       .Lnext_item
 
-.return:
+.Lreturn:
         add     a0, sp, a0
         lw      a0, 0(a0)               /* table[maximum_weight] */
         move    sp, t0                  /* restore stack pointer */

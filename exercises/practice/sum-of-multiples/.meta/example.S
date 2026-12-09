@@ -5,30 +5,30 @@
 sum:
         move    t0, a0
         move    a0, zero
-        beqz    a2, .return
+        beqz    a2, .Lreturn
 
         slli    a2, a2, 2
         add     a2, a1, a2              /* end of factors */
-        bnez    t0, .decrement
+        bnez    t0, .Ldecrement
 
-.return:
+.Lreturn:
         ret
 
-.accept:
+.Laccept:
         add     a0, a0, t0
 
-.decrement:
+.Ldecrement:
         addi    t0, t0, -1
-        beqz    t0, .return
+        beqz    t0, .Lreturn
 
         move    t1, a1
 
-.test_factor:
+.Ltest_factor:
         lw      t2, 0(t1)
         rem     t2, t0, t2
-        beqz    t2, .accept
+        beqz    t2, .Laccept
 
         addi    t1, t1, 4
-        bne     t1, a2, .test_factor
+        bne     t1, a2, .Ltest_factor
 
-        j       .decrement
+        j       .Ldecrement

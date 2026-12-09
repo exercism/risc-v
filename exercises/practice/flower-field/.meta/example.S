@@ -26,90 +26,90 @@
 annotate:
         move    a2, a1
         lb      t3, 0(a2)               /* read first byte of garden */
-        beqz    t3, return
+        beqz    t3, .Lreturn
 
-find_newline:
+.Lfind_newline:
         lb      t3, 0(a2)
         addi    a2, a2, 1
         li      t6, '\n'
-        bne     t3, t6, find_newline
+        bne     t3, t6, .Lfind_newline
         sub     t4, a2, a1              /* line length (including newline character) */
         move    a2, a1
 
-find_null:
+.Lfind_null:
         add     a2, a2, t4              /* jump ahead by line length */
         lb      t3, 0(a2)
-        bnez    t3, find_null
+        bnez    t3, .Lfind_null
         move    a3, a2                  /* location of input's null terminator */
 
         move    a6, a1
         move    a7, a1                  /* start of first row */
         li      a1, '*'                 /* flower character */
 
-next_row:
+.Lnext_row:
         move    t1, zero                /* first column */
         move    t2, zero
         move    a5, a6                  /* current row becomes previous row */
         move    a6, a7                  /* next row becomes current row */
 
         add     a7, a6, t4              /* next row */
-        bne     a7, a3, first_column
+        bne     a7, a3, .Lfirst_column
         move    a7, a6                  /* last row */
 
-first_column:
+.Lfirst_column:
         li      t0, 1
-        beq     t4, t0, write_newline   /* jump ahead if rows contain no squares */
+        beq     t4, t0, .Lwrite_newline /* jump ahead if rows contain no squares */
 
-next_column:
+.Lnext_column:
         move    t0, t1                  /* current column becomes previous column */
         move    t1, t2                  /* next column becomes current column */
         addi    t2, t1, 2
 
         move    t3, t2
         move    t2, t1
-        beq     t3, t4, check_flower    /* no more columns? */
+        beq     t3, t4, .Lcheck_flower  /* no more columns? */
 
         addi    t2, t2, 1               /* next column */
 
-        check_flower:
+        .Lcheck_flower:
         add     a2, a6, t1              /* address of garden square */
         lb      t3, 0(a2)
-        beq     t3, a1, write_square    /* jump ahead if we have reached a flower */
+        beq     t3, a1, .Lwrite_square  /* jump ahead if we have reached a flower */
 
         move    t6, zero                /* number of adjacent flowers */
         sub     a4, a5, t4
 
-adjacent_row:
+.Ladjacent_row:
         add     a4, a4, t4              /* address of adjacent row: a5, a5+t4, a7 */
         addi    t5, t0, -1
 
-adjacent_column:
+.Ladjacent_column:
         addi    t5, t5, 1               /* index of adjacent column: t0, t0+1, t2 */
 
         add     a2, a4, t5              /* address of adjacent square */
         lb      t3, 0(a2)
-        bne     t3, a1, next_adjacent
+        bne     t3, a1, .Lnext_adjacent
         addi    t6, t6, 1               /* update flower count */
 
-next_adjacent:
-        bne     t5, t2, adjacent_column
-        bne     a4, a7, adjacent_row
+.Lnext_adjacent:
+        bne     t5, t2, .Ladjacent_column
+        bne     a4, a7, .Ladjacent_row
 
         li      t3, ' '
-        beqz    t6, write_square
+        beqz    t6, .Lwrite_square
         addi    t3, t6, '0'             /* flower count, as aSCII digit */
 
-write_square:
+.Lwrite_square:
         sb      t3, 0(a0)
         addi    a0, a0, 1               /* increment output pointer */
-        bne     t1, t2, next_column
+        bne     t1, t2, .Lnext_column
 
-write_newline:
+.Lwrite_newline:
         li      t6, '\n'
         sb      t6, 0(a0)               /* write '\n' */
         addi    a0, a0, 1
-        bne     a6, a7, next_row
+        bne     a6, a7, .Lnext_row
 
-return:
+.Lreturn:
         sb      zero, 0(a0)             /* null terminator */
         ret

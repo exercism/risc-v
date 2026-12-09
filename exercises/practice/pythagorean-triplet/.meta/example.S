@@ -22,11 +22,11 @@ triplets_with_sum:
         move    t1, zero                /* Initialize a */
         srl     t2, a0, 1               /* Initialize b */
 
-increment_a:
+.Lincrement_a:
         addi    t1, t1, 1
-        bleu    t2, t1, return          /* Stop immediately if b <= a */
+        bleu    t2, t1, .Lreturn        /* Stop immediately if b <= a */
 
-assess:
+.Lassess:
         sub     t3, a0, t1
         sub     t3, t3, t2              /* c = N - a - b */
         mul     t4, t1, t1
@@ -34,9 +34,9 @@ assess:
         add     t4, t4, t5
         mul     t5, t3, t3
         sub     t4, t4, t5
-        blt     t4, zero, increment_a
+        blt     t4, zero, .Lincrement_a
 
-        bgt     t4, zero, decrement_b
+        bgt     t4, zero, .Ldecrement_b
 
         sw      t1, 0(a1)
         sw      t2, 0(a2)
@@ -45,11 +45,11 @@ assess:
         addi    a2, a2, 4               /* Increment pointer for b */
         addi    a3, a3, 4               /* Increment pointer for c */
 
-decrement_b:
+.Ldecrement_b:
         addi    t2, t2, -1
-        bgtu    t2, t1, assess          /* Stop immediately if b <= a */
+        bgtu    t2, t1, .Lassess        /* Stop immediately if b <= a */
 
-return:
+.Lreturn:
         sub     a0, a1, t0              /* compute number of triplets */
         srl     a0, a0, 2
         ret

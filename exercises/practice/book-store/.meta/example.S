@@ -5,9 +5,9 @@
 /* void count(size_t basket_count, const uint16_t *basket, uint16_t *tally); */
 count:
         slli    a0, a0, 1               /* number of bytes occupied by array */
-        beqz    a0, .return
+        beqz    a0, .Lreturn
 
-.loop:
+.Lloop:
         addi    a0, a0, -2
         add     t5, a1, a0
         lhu     t0, 0(t5)               /* book */
@@ -16,9 +16,9 @@ count:
         lhu     t1, 0(t5)
         addi    t1, t1, 1               /* increment tally */
         sh      t1, 0(t5)
-        bnez    a0, .loop
+        bnez    a0, .Lloop
 
-.return:
+.Lreturn:
         jalr    zero, 0(t6)             /* return */
 
 
@@ -28,24 +28,24 @@ sort:
         addi    t0, a0, 4
         addi    t1, a0, 12              /* offsets 4..10 for books 2..5 */
 
-.outer:
+.Louter:
         lhu     t2, 0(t0)
         move    t3, t0                  /* offset for inner loop of insertion sort */
 
-.inner:
+.Linner:
         addi    t3, t3, -2
-        beq     t3, a0, .exit
+        beq     t3, a0, .Lexit
 
         lhu     t4, 0(t3)
-        bge     t4, t2, .exit
+        bge     t4, t2, .Lexit
 
         sh      t4, 2(t3)
-        j       .inner
+        j       .Linner
 
-.exit:
+.Lexit:
         sh      t2, 2(t3)
         addi    t0, t0, 2
-        bne     t0, t1, .outer
+        bne     t0, t1, .Louter
 
         jalr    zero, 0(t6)             /* return */
 
@@ -78,11 +78,11 @@ adjust:
         lhu     t2, 10(a0)
 
         move    t3, t0
-        bgeu    t2, t0, .adjust
+        bgeu    t2, t0, .Ladjust
 
         move    t3, t2
 
-.adjust:
+.Ladjust:
         sub     t0, t0, t3
         sh      t0, 6(a0)
         add     t1, t1, t3

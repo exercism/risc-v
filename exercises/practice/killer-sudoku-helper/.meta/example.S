@@ -3,11 +3,11 @@
 
 
 search:
-        beqz    a2, .search_zero
+        beqz    a2, .Lzero
 
-        beqz    a1, .search_ret
+        beqz    a1, .Lret
 
-        beqz    a5, .search_ret
+        beqz    a5, .Lret
 
         addi    sp, sp, -16
         sw      ra, 0(sp)
@@ -17,10 +17,10 @@ search:
         call    search
 
         sll     t3, t4, a5              /* 1 << digit */
-        ble     a1, a5, .search_exit
+        ble     a1, a5, .Lexit
 
         and     t2, a3, t3
-        bnez    t2, .search_exit
+        bnez    t2, .Lexit
 
         sub     a1, a1, a5
         addi    a1, a1, -1
@@ -35,19 +35,19 @@ search:
         addi    a1, a1, 1
         add     a1, a1, a5
 
-.search_exit:
+.Lexit:
         addi    a5, a5, 1
         lw      ra, 0(sp)
         addi    sp, sp, 16
         jr      ra
 
-.search_zero:
-        bnez    a1, .search_ret
+.Lzero:
+        bnez    a1, .Lret
 
         sw      a4, 0(a0)
         addi    a0, a0, 4
 
-.search_ret:
+.Lret:
         jr      ra
 
 

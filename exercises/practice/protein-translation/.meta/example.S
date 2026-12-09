@@ -31,26 +31,26 @@ tryptophan:    .string "Tryptophan\n"
 /* extern void proteins(char *buffer, const char *strand); */
 proteins:
         move    a2, a0
-        j       .read_codon
+        j       .Lread_codon
 
-.write:
+.Lwrite:
         sb      t1, 0(a0)
         addi    t0, t0, 1
         addi    a0, a0, 1
 
-.copy:
+.Lcopy:
         lb      t1, 0(t0)
-        bnez    t1, .write
+        bnez    t1, .Lwrite
 
-.read_codon:
+.Lread_codon:
         lb      t0, 0(a1)
-        beqz    t0, .stop
+        beqz    t0, .Lstop
 
         lb      t1, 1(a1)
-        beqz    t1, .invalid
+        beqz    t1, .Linvalid
 
         lb      t2, 2(a1)
-        beqz    t2, .invalid
+        beqz    t2, .Linvalid
 
         addi    a1, a1, 3
         slli    t2, t2, 16
@@ -61,74 +61,74 @@ proteins:
 
         la      t0, methionine
         li      t1, AUG
-        beq     t2, t1, .copy
+        beq     t2, t1, .Lcopy
 
 
         la      t0, phenylalanine
         li      t1, UUU
-        beq     t2, t1, .copy
+        beq     t2, t1, .Lcopy
 
         li      t1, UUC
-        beq     t2, t1, .copy
+        beq     t2, t1, .Lcopy
 
 
         la      t0, leucine
         li      t1, UUA
-        beq     t2, t1, .copy
+        beq     t2, t1, .Lcopy
 
         li      t1, UUG
-        beq     t2, t1, .copy
+        beq     t2, t1, .Lcopy
 
 
         la      t0, serine
         li      t1, UCU
-        beq     t2, t1, .copy
+        beq     t2, t1, .Lcopy
 
         li      t1, UCC
-        beq     t2, t1, .copy
+        beq     t2, t1, .Lcopy
 
         li      t1, UCA
-        beq     t2, t1, .copy
+        beq     t2, t1, .Lcopy
 
         li      t1, UCG
-        beq     t2, t1, .copy
+        beq     t2, t1, .Lcopy
 
 
         la      t0, tyrosine
         li      t1, UAU
-        beq     t2, t1, .copy
+        beq     t2, t1, .Lcopy
 
         li      t1, UAC
-        beq     t2, t1, .copy
+        beq     t2, t1, .Lcopy
 
 
         la      t0, cysteine
         li      t1, UGU
-        beq     t2, t1, .copy
+        beq     t2, t1, .Lcopy
 
         li      t1, UGC
-        beq     t2, t1, .copy
+        beq     t2, t1, .Lcopy
 
 
         la      t0, tryptophan
         li      t1, UGG
-        beq     t2, t1, .copy
+        beq     t2, t1, .Lcopy
 
 
         li      t1, UAA
-        beq     t2, t1, .stop
+        beq     t2, t1, .Lstop
 
         li      t1, UAG
-        beq     t2, t1, .stop
+        beq     t2, t1, .Lstop
 
         li      t1, UGA
-        beq     t2, t1, .stop
+        beq     t2, t1, .Lstop
 
 
-.invalid:
+.Linvalid:
         sb      zero, 0(a2)
         ret
 
-.stop:
+.Lstop:
         sb      zero, 0(a0)
         ret

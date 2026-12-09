@@ -9,24 +9,24 @@ steps:
         li      t1, 1
         li      t3, 3
         move    a0, zero
-        bge     t0, t1, .compare_one
+        bge     t0, t1, .Lcompare_one
 
         li      a0, INVALID_NUMBER
         ret
 
-.check_parity:
+.Lcheck_parity:
         and     t2, t0, t1
-        beqz    t2, .even
+        beqz    t2, .Leven
 
         mul     t0, t0, t3
         add     t0, t0, t1
         add     a0, a0, t1
 
-.even:
+.Leven:
         srl     t0, t0, 1
         add     a0, a0, t1
 
-.compare_one:
-        bne     t0, t1, .check_parity
+.Lcompare_one:
+        bne     t0, t1, .Lcheck_parity
 
         ret

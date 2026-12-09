@@ -5,29 +5,29 @@
 factors:
         move    t0, a0                  /* start of output */
         li      t1, 1
-        bleu    a1, t1, .end
+        bleu    a1, t1, .Lend
 
-.increment:
+.Lincrement:
         addi    t1, t1, 1
 
-.check:
+.Lcheck:
         mul     t2, t1, t1
-        bltu    a1, t2, .last           /* does factor * factor exceed value? */
+        bltu    a1, t2, .Llast          /* does factor * factor exceed value? */
 
-.mod:
+.Lmod:
         rem     t2, a1, t1
-        bnez    t2, .increment          /* next candidate factor */
+        bnez    t2, .Lincrement         /* next candidate factor */
 
         div     a1, a1, t1
         sw      t1, 0(a0)               /* output factor */
         addi    a0, a0, 4
-        bgeu    a1, t1, .check
+        bgeu    a1, t1, .Lcheck
 
-.end:
+.Lend:
         sub     a0, a0, t0
         srl     a0, a0, 2
         ret
 
-.last:
+.Llast:
         move    t1, a1
-        j       .mod
+        j       .Lmod

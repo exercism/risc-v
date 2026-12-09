@@ -22,22 +22,22 @@ slices:
         li      a6, ','
         li      a7, ' '
 
-scan_input:
+.Lscan_input:
         lb      t1, 0(t0)
         addi    t0, t0, 1
-        bnez    t1, scan_input          /* repeat until we reach null terminator */
+        bnez    t1, .Lscan_input        /* repeat until we reach null terminator */
 
         addi    t0, t0, -1              /* address of null terminator */
         sub     t2, t0, a1              /* length of series string */
-        beqz    t2, return
+        beqz    t2, .Lreturn
 
-        blez    a2, return
+        blez    a2, .Lreturn
 
-        bgtu    a2, t2, return
+        bgtu    a2, t2, .Lreturn
 
-        j       copy_slice
+        j       .Lcopy_slice
 
-separate:
+.Lseparate:
         sb      a6, 0(a0)               /* output comma */
         sb      a7, 1(a0)               /* output space */
         addi    a0, a0, 2
@@ -45,19 +45,19 @@ separate:
         addi    a1, a1, 1
 
                                         /* copy a2 characters from a1 to a0 */
-copy_slice:
+.Lcopy_slice:
         move    t3, a1
         add     t4, a1, a2              /* end of current slice */
 
-copy_char:
+.Lcopy_char:
         lb      t1, 0(t3)
         sb      t1, 0(a0)
         addi    t3, t3, 1
         addi    a0, a0, 1
-        bne     t3, t4, copy_char
+        bne     t3, t4, .Lcopy_char
 
-        bne     t3, t0, separate
+        bne     t3, t0, .Lseparate
 
-return:
+.Lreturn:
         sb      zero, 0(a0)
         ret

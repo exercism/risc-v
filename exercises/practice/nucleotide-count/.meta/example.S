@@ -20,40 +20,40 @@ nucleotide_counts:
         li      a4, 'G'
         li      a5, 'T'
 
-.loop:
+.Lloop:
         lb      t0, 0(a1)
         addi    a1, a1, 1               /* increment input pointer */
-        beqz    t0, .return
+        beqz    t0, .Lreturn
 
-        beq     t0, a2, .adenine
-        beq     t0, a3, .cytosine
-        beq     t0, a4, .guanine
-        beq     t0, a5, .thymine
+        beq     t0, a2, .Ladenine
+        beq     t0, a3, .Lcytosine
+        beq     t0, a4, .Lguanine
+        beq     t0, a5, .Lthymine
 
         li      t2, INVALID
         li      t3, INVALID
         li      t4, INVALID
         li      t5, INVALID
 
-.return:
+.Lreturn:
         sh      t2, ADENINE(a0)
         sh      t3, CYTOSINE(a0)
         sh      t4, GUANINE(a0)
         sh      t5, THYMINE(a0)
         ret
 
-.adenine:
+.Ladenine:
         addi    t2, t2, 1
-        j       .loop
+        j       .Lloop
 
-.cytosine:
+.Lcytosine:
         addi    t3, t3, 1
-        j       .loop
+        j       .Lloop
 
-.guanine:
+.Lguanine:
         addi    t4, t4, 1
-        j       .loop
+        j       .Lloop
 
-.thymine:
+.Lthymine:
         addi    t5, t5, 1
-        j       .loop
+        j       .Lloop

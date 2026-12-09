@@ -6,31 +6,31 @@ abbreviate:
         li      t5, '\''
         li      t6, 26
 
-.punctuation:
+.Lpunctuation:
         lb      t0, 0(a1)
         addi    a1, a1, 1
-        beqz    t0, .end
+        beqz    t0, .Lend
 
         andi    t0, t0, -33            /* force upper case */
         addi    t1, t0, -'A'
-        bgeu    t1, t6, .punctuation
+        bgeu    t1, t6, .Lpunctuation
 
         sb      t0, 0(a0)
         addi    a0, a0, 1
 
-.letter:
+.Lletter:
         lb      t0, 0(a1)
         addi    a1, a1, 1
-        beqz    t0, .end
+        beqz    t0, .Lend
 
-        beq     t0, t5, .letter
+        beq     t0, t5, .Lletter
 
         andi    t0, t0, -33            /* force upper case */
         addi    t1, t0, -'A'
-        bltu    t1, t6, .letter
+        bltu    t1, t6, .Lletter
 
-        j       .punctuation
+        j       .Lpunctuation
 
-.end:
+.Lend:
         sb      zero, 0(a0)
         ret

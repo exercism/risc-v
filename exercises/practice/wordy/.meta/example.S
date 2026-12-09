@@ -36,26 +36,26 @@ word_array:
 read_word:
         move    t4, a1                  /* input pointer */
         move    a2, a5                  /* array of pointers to words */
-        j       .next
+        j       .Lnext
 
-.compare:
+.Lcompare:
         lb      t2, 0(t1)               /* load word character */
         addi    t1, t1, 1
-        beqz    t2, .match
+        beqz    t2, .Lmatch
 
         lb      t3, 0(a1)               /* load input character */
         addi    a1, a1, 1
-        beq     t3, t2, .compare
+        beq     t3, t2, .Lcompare
 
-.next:
+.Lnext:
         move    a1, t4
         lw      t1, 0(a2)               /* load pointer to word */
         addi    a2, a2, 4
-        bnez    t1, .compare
+        bnez    t1, .Lcompare
 
-        j       reject
+        j       .Lreject
 
-.match:
+.Lmatch:
         sub     a2, a2, a5
         ret
 
@@ -77,20 +77,20 @@ read_number:
         move    a3, zero                /* value of digits so far */
         lb      t2, 0(a1)
         addi    t2, t2, -48
-        bgeu    t2, t1, reject
+        bgeu    t2, t1, .Lreject
 
-.accept_digit:
+.Laccept_digit:
         addi    a1, a1, 1
         mul     a3, t1, a3
         add     a3, a3, t2
         lb      t2, 0(a1)
         add     t2, t2, -48
-        bltu    t2, t1, .accept_digit
+        bltu    t2, t1, .Laccept_digit
 
-        beqz    t4, .return_number
+        beqz    t4, .Lreturn_number
         neg     a3, a3
 
-.return_number:
+.Lreturn_number:
         ret
 
 
@@ -104,42 +104,42 @@ answer:
         call    read_number
         move    t5, a3                  /* computation result */
 
-.read_operation:
+.Lread_operation:
         call    read_word
         li      t4, QUESTION_MARK
-        beq     a2, t4, .success
+        beq     a2, t4, .Lsuccess
 
         call    read_number
         li      t4, MINUS
-        beq     a2, t4, .subtract
+        beq     a2, t4, .Lsubtract
 
         li      t4, MULTIPLIED_BY
-        beq     a2, t4, .multiply
+        beq     a2, t4, .Lmultiply
 
         li      t4, DIVIDED_BY
-        beq     a2, t4, .divide
+        beq     a2, t4, .Ldivide
 
-.add:
+.Ladd:
         add     t5, t5, a3
-        j       .read_operation
+        j       .Lread_operation
 
-.subtract:
+.Lsubtract:
         sub     t5, t5, a3
-        j       .read_operation
+        j       .Lread_operation
 
-.multiply:
+.Lmultiply:
         mul     t5, t5, a3
-        j       .read_operation
+        j       .Lread_operation
 
-.divide:
+.Ldivide:
         div     t5, t5, a3
-        j       .read_operation
+        j       .Lread_operation
 
-.success:
+.Lsuccess:
         sw      t5, 0(a0)
         li      a0, 1
         jr      t0
 
-reject:
+.Lreject:
         move    a0, zero
         jr      t0

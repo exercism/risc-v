@@ -73,16 +73,16 @@ fleet_length:
         mv      s1, a1                  # boards in this hull
         mv      s2, a2                  # board length
         li      s3, 0                   # total length
-fleet_length_loop:
-        blez    s0, fleet_length_done
+.Lloop:
+        blez    s0, .Ldone
         mv      a0, s1
         mv      a1, s2
         call    hull_length
         add     s3, s3, a0
         addi    s1, s1, 1               # the next hull has one more board
         addi    s0, s0, -1
-        j       fleet_length_loop
-fleet_length_done:
+        j       .Lloop
+.Ldone:
         mv      a0, s3
 
         lw      s3, 12(sp)

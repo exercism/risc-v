@@ -13,19 +13,19 @@ score:
 
         move    t1, a0
         move    a0, zero
-        j       .read
+        j       .Lread
 
-.loop:
+.Lloop:
         ori     t2, t2, 32
         addi    t2, t2, -'a'
-        bge     t2, t6, .read
+        bge     t2, t6, .Lread
         add     t2, t0, t2
         lb      t2, 0(t2)
         add     a0, a0, t2
 
-.read:
+.Lread:
         lb      t2, 0(t1)
         addi    t1, t1, 1
-        bnez    t2, .loop
+        bnez    t2, .Lloop
 
         ret
