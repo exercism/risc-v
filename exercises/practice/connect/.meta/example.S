@@ -7,28 +7,28 @@ find_dimensions:
         move    t5, zero
         li      t6, '\n'
 
-.inc_columns:
+.Lfind_dimensions_inc_columns:
         addi    t5, t5, 1
         slli    t0, t5, 1
         addi    t0, t0, -1
         add     t2, a0, t0
         lb      t2, 0(t2)
-        bne     t2, t6, .inc_columns
+        bne     t2, t6, .Lfind_dimensions_inc_columns
 
         li      t6, 1
         slli    t0, t5, 1
         move    t1, t0
-        j       .check_null
+        j       .Lfind_dimensions_check_null
 
-.inc_rows:
+.Lfind_dimensions_inc_rows:
         addi    t6, t6, 1
         addi    t1, t1, 1
         add     t0, t0, t1
 
-.check_null:
+.Lfind_dimensions_check_null:
         add     t2, a0, t0
         lb      t2, 0(t2)
-        bnez    t2, .inc_rows
+        bnez    t2, .Lfind_dimensions_inc_rows
 
         ret
 
@@ -41,11 +41,11 @@ init_parents:
         slli    t0, t0, 2
         move    t1, zero
 
-.init_parent:
+.Linit_parents_init_parent:
         add     t2, a0, t1
         sw      t1, 0(t2)
         addi    t1, t1, 4
-        bne     t1, t0, .init_parent
+        bne     t1, t0, .Linit_parents_init_parent
 
         ret
 
@@ -54,19 +54,19 @@ init_parents:
 
 root:
         slli    a1, a1, 2
-        j       .fixed_point_check
+        j       .Lroot_fixed_point_check
 
-.reparent:
+.Lroot_reparent:
         add     t0, a0, a1
         sh      t1, 0(t0)
         move    a1, t1
 
-.fixed_point_check:
+.Lroot_fixed_point_check:
         add     t0, a0, a1
         lh      t1, 0(t0)
         add     t0, a0, t1
         lh      t1, 0(t0)
-        bne     a1, t1, .reparent
+        bne     a1, t1, .Lroot_reparent
 
         move    a0, a1
         ret
@@ -83,26 +83,26 @@ merge:
         move    a1, a2
         call    root
         move    ra, t3
-        beq     a0, a3, .merge_ret
+        beq     a0, a3, .Lmerge_ret
 
         add     t0, t4, a3
         add     t1, t4, a0
         lh      t2, 2(t0)
         lh      t3, 2(t1)
-        bgt     t2, t3, .merge_into_first
+        bgt     t2, t3, .Lmerge_into_first
 
-        blt     t2, t3, .merge_into_second
+        blt     t2, t3, .Lmerge_into_second
 
         addi    t3, t3, 1
         sh      t3, 2(t1)
 
-.merge_into_second:
+.Lmerge_into_second:
         sh      a0, 0(t0)
 
-.merge_ret:
+.Lmerge_ret:
         ret
 
-.merge_into_first:
+.Lmerge_into_first:
         sh      a3, 0(t1)
         ret
 
@@ -143,7 +143,7 @@ edge:
         move    a2, a3
         move    a3, a4
         call    occupant
-        bne     a0, a6, .edge_ret
+        bne     a0, a6, .Ledge_ret
 
         move    a1, a2
         move    a2, a3
@@ -153,7 +153,7 @@ edge:
         move    a1, a5
         call    merge
 
-.edge_ret:
+.Ledge_ret:
         move    ra, a7
         ret
 
@@ -181,7 +181,7 @@ adjacent:
         move    a3, a6
         call    occupant
 
-        bne     a0, t2, .adjacent_ret
+        bne     a0, t2, .Ladjacent_ret
 
         move    a1, t0
         move    a2, t1
@@ -198,7 +198,7 @@ adjacent:
         move    ra, a7
         j       merge
 
-.adjacent_ret:
+.Ladjacent_ret:
         move    ra, a7
         ret
 
@@ -216,7 +216,7 @@ edges:
         move    s0, a1
         move    s2, zero
 
-.next_j:
+.Ledges_next_j:
                                         /* top edge */
         move    a0, t4
         move    a1, s0
@@ -239,11 +239,11 @@ edges:
         call    edge
 
         addi    s2, s2, 1
-        bne     s2, t5, .next_j
+        bne     s2, t5, .Ledges_next_j
 
         move    s2, zero
 
-.next_i:
+.Ledges_next_i:
                                         /* left edge */
         move    a0, t4
         move    a1, s0
@@ -266,7 +266,7 @@ edges:
         call    edge
 
         addi    s2, s2, 1
-        bne     s2, t6, .next_i
+        bne     s2, t6, .Ledges_next_i
 
         lw      s2, 0(sp)
         lw      s1, 4(sp)
@@ -289,12 +289,12 @@ adjacents:
         move    s0, a1
         move    s1, zero                /* i */
 
-.adjacents_next_i:
+.Ladjacents_next_i:
         move    s2, zero                /* j */
 
-.adjacents_next_j:
+.Ladjacents_next_j:
 
-        beqz    s2, .skip_horizontal
+        beqz    s2, .Ladjacents_skip_horizontal
 
         move    a0, t4
         move    a1, s0
@@ -306,10 +306,10 @@ adjacents:
         addi    a6, a6, -1
         call    adjacent
 
-.skip_horizontal:
+.Ladjacents_skip_horizontal:
 
-        beqz    s1, .skip_forwards
-        beqz    s2, .skip_forwards
+        beqz    s1, .Ladjacents_skip_forwards
+        beqz    s2, .Ladjacents_skip_forwards
 
         move    a0, t4
         move    a1, s0
@@ -322,9 +322,9 @@ adjacents:
         move    a6, s2
         call    adjacent
 
-.skip_forwards:
+.Ladjacents_skip_forwards:
 
-        beqz    s1, .skip_backwards
+        beqz    s1, .Ladjacents_skip_backwards
 
         move    a0, t4
         move    a1, s0
@@ -336,13 +336,13 @@ adjacents:
         move    a6, s2
         call    adjacent
 
-.skip_backwards:
+.Ladjacents_skip_backwards:
 
         addi    s2, s2, 1
-        bne     s2, t5, .adjacents_next_j
+        bne     s2, t5, .Ladjacents_next_j
 
         addi    s1, s1, 1
-        bne     s1, t6, .adjacents_next_i
+        bne     s1, t6, .Ladjacents_next_i
 
         lw      s2, 0(sp)
         lw      s1, 4(sp)
@@ -392,7 +392,7 @@ winner:
         move    a0, sp
         li      a1, 1
         call    root
-        beq     t3, a0, .winner_o
+        beq     t3, a0, .Lwinner_o
 
         move    a0, sp
         li      a1, 2
@@ -402,11 +402,11 @@ winner:
         move    a0, sp
         li      a1, 3
         call    root
-        beq     t3, a0, .winner_x
+        beq     t3, a0, .Lwinner_x
 
         li      a0, '.'
 
-.winner_ret:
+.Lwinner_ret:
         addi    sp, sp, 2032
 
         lw      s0, 8(sp)
@@ -414,10 +414,10 @@ winner:
         addi    sp, sp, 16
         ret
 
-.winner_o:
+.Lwinner_o:
        li       a0, 'O'
-       j        .winner_ret
+       j        .Lwinner_ret
 
-.winner_x:
+.Lwinner_x:
        li       a0, 'X'
-       j        .winner_ret
+       j        .Lwinner_ret

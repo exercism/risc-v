@@ -34,7 +34,7 @@ copy:
 
 /* char *copy_n(char *dest, void *, void *, const char *source, size_t length); */
 copy_n:
-        beqz    a4, .copy_n_return
+        beqz    a4, .Lreturn
 
         lb      t0, 0(a3)
         addi    a3, a3, 1
@@ -43,7 +43,7 @@ copy_n:
         addi    a4, a4, -1
         j       copy_n
 
-.copy_n_return:
+.Lreturn:
         jalr    zero, 0(t6)             /* return */
 
 
@@ -53,7 +53,7 @@ recite:
         li      a6, 1
         li      a7, 's'
 
-.stanza:
+.Lstanza:
         move    t4, a0
 
         la      a3, numbers
@@ -69,12 +69,12 @@ recite:
         la      a3, green
         jal     t6, copy                /* subroutine call */
 
-        beq     a1, a6, .hanging1       /* 1? */
+        beq     a1, a6, .Lhanging1      /* 1? */
 
         sb      a7, 0(a0)               /* 's' */
         addi    a0, a0, 1
 
-.hanging1:
+.Lhanging1:
         la      a3, hanging
         jal     t6, copy                /* subroutine call */
 
@@ -107,19 +107,19 @@ recite:
         la      a3, green
         jal     t6, copy                /* subroutine call */
 
-        beq     a1, a6, .hanging4       /* 1? */
+        beq     a1, a6, .Lhanging4      /* 1? */
 
         sb      a7, 0(a0)               /* 's' */
         addi    a0, a0, 1
 
-.hanging4:
+.Lhanging4:
         la      a3, hanging
         jal     t6, copy                /* subroutine call */
 
         la      a3, stop
         jal     t6, copy                /* subroutine call */
 
-        bne     a1, a2, .stanza
+        bne     a1, a2, .Lstanza
 
         sb      zero, -1(a0)
         ret

@@ -25,56 +25,56 @@ process:
 	li 	t6, ' '
 	move	t0, zero
 
-.newline:
+.Lnewline:
 	addi	t0, t0, 1 		/* current row */
 	li 	t1, 1 			/* current column */
 
-.filter:
-	beq 	t0, a2, .accept
+.Lfilter:
+	beq 	t0, a2, .Laccept
 
-	beq 	t1, a3, .accept
+	beq 	t1, a3, .Laccept
 
-.skip:
+.Lskip:
 	lbu 	t2, 0(a1)
 	addi 	a1, a1, 1
-	bgt 	t2, t6, .skip 		/* consume until we reach whitespace */
+	bgt 	t2, t6, .Lskip 		 /* consume until we reach whitespace */
 
-.advance:
-	beqz 	t2, .return 		/* end of string */
+.Ladvance:
+	beqz 	t2, .Lreturn 		 /* end of string */
 
-	beq 	t2, t5, .newline
+	beq 	t2, t5, .Lnewline
 
 	addi 	t1, t1, 1 		/* current column */
-	j 	.filter
+	j 	.Lfilter
 
-.return:
+.Lreturn:
 	sub 	a0, a0, a4
 	srl 	a0, a0, 2 		/* divide by 4 */
 	ret
 
-.accept:
+.Laccept:
 	move 	t4, zero 		/* not negative */
 	move 	t3, zero
 	lbu 	t2, 0(a1)
 	addi 	a1, a1, 1
-	bne 	t2, a6, .accept_digit
+	bne 	t2, a6, .Laccept_digit
 
 	li 	t4, 1 			/* negative */
 	lbu 	t2, 0(a1)
 	addi 	a1, a1, 1
 
-.accept_digit:
+.Laccept_digit:
 	sub 	t2, t2, a7 		/* 0..9 */
 	mul 	t3, a5, t3
 	add 	t3, t3, t2
 	lbu 	t2, 0(a1)
 	addi 	a1, a1, 1
-	bgt 	t2, t6, .accept_digit
+	bgt 	t2, t6, .Laccept_digit
 
-	beqz 	t4, .write
+	beqz 	t4, .Lwrite
 	neg 	t3, t3
 
-.write:
+.Lwrite:
 	sw 	t3, 0(a0)
 	addi 	a0, a0, 4
-	j 	.advance
+	j 	.Ladvance

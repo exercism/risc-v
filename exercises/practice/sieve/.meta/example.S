@@ -28,17 +28,17 @@ sieve:
         add     a4, sp, a1              /* pointer to sp + limit */
         addi    t1, a4, 1
 
-fill:
+.Lfill:
         addi    t1, t1, -1
         sb      zero, 0(t1)
-        bne     t1, sp, fill
+        bne     t1, sp, .Lfill
 
         addi    t1, t1, 1
-        j       advance
+        j       .Ladvance
 
-check_prime:
+.Lcheck_prime:
         lb      t2, 0(t1)
-        bnez    t2, advance             /* composite */
+        bnez    t2, .Ladvance           /* composite */
 
         sub     t3, t1, sp
         sw      t3, 0(t0)               /* output prime */
@@ -46,20 +46,20 @@ check_prime:
 
         mul     t4, t3, t3
         add     t4, sp, t4
-        j       compare_pointers
+        j       .Lcompare_pointers
 
-update_table:
+.Lupdate_table:
         sb      a3, 0(t4)               /* mark as composite */
         add     t4, t4, t3
 
-compare_pointers:
-        bleu    t4, a4, update_table    /* repeat while multiple <= limit */
+.Lcompare_pointers:
+        bleu    t4, a4, .Lupdate_table  /* repeat while multiple <= limit */
 
-advance:
+.Ladvance:
         addi    t1, t1, 1               /* advance to next candidate */
-        bleu    t1, a4, check_prime     /* repeat while candidate <= limit */
+        bleu    t1, a4, .Lcheck_prime   /* repeat while candidate <= limit */
 
-return:
+.Lreturn:
         sub     a0, t0, a0
         srli    a0, a0, 2               /* calculate number of output values */
         add     sp, sp, a2              /* restore original stack pointer */

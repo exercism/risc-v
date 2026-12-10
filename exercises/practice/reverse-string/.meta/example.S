@@ -5,17 +5,17 @@
 reverse:
         move    t0, a0                  /* copy address */
 
-.scan:
+.Lscan:
         lb      t1, 0(t0)
         addi    t0, t0, 1               /* increment address */
-        bnez    t1, .scan
+        bnez    t1, .Lscan
 
         addi    t0, t0, -1
-        beq     t0, a0, .return         /* empty string? */
+        beq     t0, a0, .Lreturn        /* empty string? */
 
-.swap:
+.Lswap:
         addi    t0, t0, -1
-        beq     t0, a0, .return
+        beq     t0, a0, .Lreturn
 
         lb      t1, 0(t0)
         lb      t2, 0(a0)
@@ -23,7 +23,7 @@ reverse:
         sb      t1, 0(a0)
 
         addi    a0, a0, 1
-        bne     t0, a0, .swap
+        bne     t0, a0, .Lswap
 
-.return:
+.Lreturn:
         ret

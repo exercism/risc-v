@@ -15,75 +15,75 @@ rectangles:
 		li 		a6, '-'
 		li 		a7, '|'
 
-.top_row:
+.Ltop_row:
 		lw 		t1, 0(t0) 				/* start of top row */
 		addi 	t0, t0, 4
-		beqz 	t1, .return
+		beqz 	t1, .Lreturn
 
 		addi 	t2, t1, -1
 
-.left_column:
+.Lleft_column:
 		addi 	t2, t2, 1 				/* left column, pointer into top row */
 		lb 		t6, 0(t2)
-		beqz 	t6, .top_row
+		beqz 	t6, .Ltop_row
 
-		bne 	t6, a5, .left_column
+		bne 	t6, a5, .Lleft_column
 
 		move 	t3, t2
 
-.right_column:
+.Lright_column:
 		addi 	t3, t3, 1 				/* right column, pointer into top row */
 		lb 		t6, 0(t3)
-		beqz 	t6, .left_column
+		beqz 	t6, .Lleft_column
 
-		beq 	t6, a6, .right_column
+		beq 	t6, a6, .Lright_column
 
-		bne 	t6, a5, .left_column
+		bne 	t6, a5, .Lleft_column
 
 		sub 	a2, t2, t1 				/* left column index */
 		sub 	a3, t3, t1 				/* right column index */
 		move 	t4, t0
 
-.bottom_row:
+.Lbottom_row:
 		lw 		t5, 0(t4) 				/* start of bottom row */
 		addi 	t4, t4, 4
-		beqz 	t5, .right_column
+		beqz 	t5, .Lright_column
 
 		add 	s2, t5, a2
 		add 	s3, t5, a3
 		lb 		s0, 0(s2)
 		lb 		s1, 0(s3)
 
-		beq 	s0, a5, .valid_bottom_left
+		beq 	s0, a5, .Lvalid_bottom_left
 
-		bne  	s0, a7, .right_column
+		bne  	s0, a7, .Lright_column
 
-.valid_bottom_left:
-		beq 	s1, a5, .valid_bottom_right
+.Lvalid_bottom_left:
+		beq 	s1, a5, .Lvalid_bottom_right
 
-		bne  	s1, a7, .right_column
+		bne  	s1, a7, .Lright_column
 
-.valid_bottom_right:
-		bne 	s0, a5, .bottom_row
+.Lvalid_bottom_right:
+		bne 	s0, a5, .Lbottom_row
 
-		bne 	s1, a5, .bottom_row
+		bne 	s1, a5, .Lbottom_row
 
-		j 		.scan_bottom
+		j 		.Lscan_bottom
 
-.read_bottom:
+.Lread_bottom:
 		lb 		s0, 0(s2)
-		beq 	s0, a5, .scan_bottom
+		beq 	s0, a5, .Lscan_bottom
 
-		bne 	s0, a6, .bottom_row
+		bne 	s0, a6, .Lbottom_row
 
-.scan_bottom:
+.Lscan_bottom:
 		addi 	s2, s2, 1
-		bne 	s2, s3, .read_bottom
+		bne 	s2, s3, .Lread_bottom
 
 		addi 	a0, a0, 1
-		j 		.bottom_row
+		j 		.Lbottom_row
 
-.return:
+.Lreturn:
 		lw 		s3, 12(sp)
 		lw 		s2, 8(sp)
 		lw 		s1, 4(sp)

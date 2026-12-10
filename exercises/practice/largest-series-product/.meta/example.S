@@ -23,64 +23,64 @@
 
 /* extern int32_t largest_product(int span, const char *digits); */
 largest_product:
-        bltz    a0, negative_span       /* check for negative span */
+        bltz    a0, .Lnegative_span     /* check for negative span */
 
         li      a3, '0'
         li      a4, '9'
         move    t1, a1
 
-input_scan:
+.Linput_scan:
         lb      t2, 0(t1)               /* load digit byte */
         addi    t1, t1, 1               /* increment input pointer */
-        bgt     t2, a4, invalid_character
+        bgt     t2, a4, .Linvalid_character
 
-        bge     t2, a3, input_scan      /* only '0'..'9' are valid digits */
+        bge     t2, a3, .Linput_scan    /* only '0'..'9' are valid digits */
 
-        bnez    t2, invalid_character
+        bnez    t2, .Linvalid_character
 
         addi    t3, t1, -1              /* point to end of digits */
         sub     t0, t3, a1              /* length of input */
-        blt     t0, a0, insufficient_digits /* check for string length smaller than span */
+        blt     t0, a0, .Linsufficient_digits /* check for string length smaller than span */
 
-        beqz    a0, empty_span          /* empty spans have product 1 */
+        beqz    a0, .Lempty_span        /* empty spans have product 1 */
 
         add     a2, a1, a0              /* pointer to end of span */
         move    a0, zero                /* largest product so far */
 
-next_span:
+.Lnext_span:
         move    t1, a1                  /* pointer into span */
         li      t4, 1                   /* product of digits in span */
 
-next_digit:
+.Lnext_digit:
         lb      t2, 0(t1)               /* load digit */
         addi    t1, t1, 1               /* increment pointer */
         sub     t2, t2, a3              /* convert '0'..'9' to numeric value 0..9 */
         mul     t4, t4, t2
-        bne     t1, a2, next_digit
+        bne     t1, a2, .Lnext_digit
 
-        ble     t4, a0, check_if_last   /* jump ahead if product is not larger */
+        ble     t4, a0, .Lcheck_if_last /* jump ahead if product is not larger */
 
         move    a0, t4                  /* update largest product */
 
-check_if_last:
+.Lcheck_if_last:
         addi    a1, a1, 1               /* point to start of next span */
         addi    a2, a2, 1               /* point to end of next span */
-        ble     a2, t3, next_span       /* repeat until we have reached of digits */
+        ble     a2, t3, .Lnext_span     /* repeat until we have reached of digits */
 
         ret
 
-empty_span:
+.Lempty_span:
         li      a0, 1
         ret
 
-invalid_character:
+.Linvalid_character:
         li      a0, INVALID_CHARACTER
         ret
 
-negative_span:
+.Lnegative_span:
         li      a0, NEGATIVE_SPAN
         ret
 
-insufficient_digits:
+.Linsufficient_digits:
         li      a0, INSUFFICIENT_DIGITS
         ret

@@ -36,65 +36,65 @@ saddle_points:
         move    t2, a7                  /* address for largest-in-rows array */
         sub     t6, a7, a3              /* address for smallest-in-columns array */
 
-.largest_next_row:
+.Llargest_next_row:
         add     t1, a1, a3              /* address in matrix for end of current row */
         lw      t3, 0(a1)               /* largest in current row */
 
-.largest_within_row:
+.Llargest_within_row:
         lw      t0, 0(a1)
         addi    a1, a1, 4
-        ble     t0, t3, .not_larger
+        ble     t0, t3, .Lnot_larger
 
         move    t3, t0
 
-.not_larger:
-        bne     a1, t1, .largest_within_row
+.Lnot_larger:
+        bne     a1, t1, .Llargest_within_row
 
         sw      t3, 0(t2)
         addi    t2, t2, 4
-        bne     t2, a6, .largest_next_row
+        bne     t2, a6, .Llargest_next_row
 
         sub     t2, a6, a2              /* largest-in-rows array */
         move    t4, t6                  /* smallest-in-columns array */
         sub     a1, a1, a4              /* reset matrix input iterator */
 
-.smallest_next_column:
+.Lsmallest_next_column:
         add     t1, a1, a4
         lw      t5, 0(a1)               /* smallest in current column */
 
-.smallest_within_column:
+.Lsmallest_within_column:
         lw      t0, 0(a1)
         add     a1, a1, a3
-        bge     t0, t5, .not_smaller
+        bge     t0, t5, .Lnot_smaller
 
         move    t5, t0
 
-.not_smaller:
-        bne     a1, t1, .smallest_within_column
+.Lnot_smaller:
+        bne     a1, t1, .Lsmallest_within_column
 
         sw      t5, 0(t4)
         addi    t4, t4, 4
         sub     a1, a1, a4
         addi    a1, a1, 4
-        bne     t4, t2, .smallest_next_column
+        bne     t4, t2, .Lsmallest_next_column
 
         move    a5, a0
         sub     a1, a1, a3              /* reset cursor to base (was at base + one row) */
 
-.scan_next_row:
+.Lscan_next_row:
         add     t1, a1, a3              /* address in matrix for end of current row */
         lw      t3, 0(t2)               /* largest in current row */
         addi    t2, t2, 4
         move    t4, t6                  /* pointer into smallest-in-columns array */
 
-.scan_within_row:
+.Lscan_within_row:
         lw      t0, 0(a1)
         addi    a1, a1, 4
         lw      t5, 0(t4)               /* smallest in current column */
         addi    t4, t4, 4
-        blt     t0, t3, .not_saddle
+        blt     t0, t3, .Lnot_saddle
 
-        bgt     t0, t5, .not_saddle
+        bgt     t0, t5, .Lnot_saddle
 
         sub     t0, t2, a7
         srli    t0, t0, 2               /* 1-based row index */
@@ -104,10 +104,10 @@ saddle_points:
         sw      t0, 4(a0)
         addi    a0, a0, 8
 
-.not_saddle:
-        bne     a1, t1, .scan_within_row
+.Lnot_saddle:
+        bne     a1, t1, .Lscan_within_row
 
-        bne     t2, a6, .scan_next_row
+        bne     t2, a6, .Lscan_next_row
 
         sub     a0, a0, a5
         srli    a0, a0, 3               /* number of points returned */

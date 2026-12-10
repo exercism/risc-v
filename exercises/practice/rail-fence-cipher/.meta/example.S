@@ -5,13 +5,13 @@
 /* extern void encode(char *buffer, const char *msg, int rails); */
 encode:
         move    a3, zero
-        j       process
+        j       .Lprocess
 
 /* extern void decode(char *buffer, const char *msg, int rails); */
 decode:
         li      a3, 1
 
-process:
+.Lprocess:
         addi    a2, a2, -1
         slli    a2, a2, 2               /* byte offset of the last rail */
         li      a4, 1                   /* phase: 1 = computing offsets, 2 = writing to buffer */
@@ -20,68 +20,68 @@ process:
         move    a6, sp
         sub     sp, sp, a5
 
-clear:
+.Lclear:
         addi    a6, a6, -4
         sw      zero, 0(a6)
-        bne     a6, sp, clear
+        bne     a6, sp, .Lclear
 
-traverse:
+.Ltraverse:
         move    t0, a0                  /* output */
         move    t1, a1                  /* input */
         move    t2, zero                /* rail, as byte offset in table */
         li      t3, 4                   /* step, in bytes */
 
-read:
+.Lread:
         add     t4, sp, t2
         lw      t5, 0(t4)
         lb      t6, 0(t1)
         addi    t1, t1, 1
-        beqz    t6, end
+        beqz    t6, .Lend
 
-        bnez    a4, skip_write
+        bnez    a4, .Lskip_write
 
-        bnez    a3, decode_char
+        bnez    a3, .Lchar
 
         add     a7, a0, t5              /* buffer + rail offset */
         sb      t6, 0(a7)
-        j       skip_write
+        j       .Lskip_write
 
-decode_char:
+.Lchar:
         add     a7, a1, t5              /* msg + rail offset */
         lb      t6, 0(a7)
         sb      t6, 0(t0)
 
-skip_write:
+.Lskip_write:
         addi    t0, t0, 1
         addi    t5, t5, 1
         sw      t5, 0(t4)
         add     t2, t2, t3
-        beq     t2, a2, reverse
+        beq     t2, a2, .Lreverse
 
-        bnez    t2, read
+        bnez    t2, .Lread
 
-reverse:
+.Lreverse:
         sub     t3, zero, t3
-        j       read
+        j       .Lread
 
-end:
-        beqz    a4, return
+.Lend:
+        beqz    a4, .Lreturn
 
         move    t2, zero
         move    t3, zero
 
-cumulative:
+.Lcumulative:
         add     t4, sp, t2
         lw      t5, 0(t4)
         sw      t3, 0(t4)
         add     t3, t3, t5
         addi    t2, t2, 4
-        ble     t2, a2, cumulative
+        ble     t2, a2, .Lcumulative
 
         move    a4, zero
-        j       traverse
+        j       .Ltraverse
 
-return:
+.Lreturn:
         sb      zero, 0(t0)
         add     sp, sp, a5
         ret

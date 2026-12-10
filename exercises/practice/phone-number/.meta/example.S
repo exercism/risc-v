@@ -24,34 +24,34 @@ clean:
         li      t2, '9'
         move    t5, zero                /* country code has not been seen */
 
-read:
+.Lread:
         lb      t4, 0(a1)               /* read input digit */
         addi    a1, a1, 1               /* increment input pointer */
-        beqz    t4, terminate
-        blt     t4, t0, read            /* ignore characters below '0' */
-        bgt     t4, t2, read            /* or above '9' */
-        bnez    t5, write               /* write digit if country code has appeared */
-        bne     a2, a0, write           /* write if other digits have already appeared */
-        bne     t4, t1, write           /* write digit other than '1' */
+        beqz    t4, .Lterminate
+        blt     t4, t0, .Lread          /* ignore characters below '0' */
+        bgt     t4, t2, .Lread          /* or above '9' */
+        bnez    t5, .Lwrite             /* write digit if country code has appeared */
+        bne     a2, a0, .Lwrite         /* write if other digits have already appeared */
+        bne     t4, t1, .Lwrite         /* write digit other than '1' */
         li      t5, 1                   /* record that we have seen the country code */
-        j       read
+        j       .Lread
 
-write:
+.Lwrite:
         sb      t4, 0(a2)               /* output digit */
         addi    a2, a2, 1               /* increment output pointer */
-        j       read
+        j       .Lread
 
-terminate:
+.Lterminate:
         sb      zero, 0(a2)             /* write null terminator */
         sub     a2, a2, a0              /* calculate number of digits */
         li      t3, 10
-        bne     a2, t3, invalid         /* phone number must have 10 digits */
+        bne     a2, t3, .Linvalid       /* phone number must have 10 digits */
         lb      t4, 0(a0)               /* first digit of area code */
-        ble     t4, t1, invalid         /* must not be '0' or '1' */
+        ble     t4, t1, .Linvalid       /* must not be '0' or '1' */
         lb      t4, 3(a0)               /* first digit of exchange code */
-        ble     t4, t1, invalid         /* must not be '0' or '1' */
+        ble     t4, t1, .Linvalid       /* must not be '0' or '1' */
         ret
 
-invalid:
+.Linvalid:
         sb      zero, 0(a0)             /* write an empty string */
         ret

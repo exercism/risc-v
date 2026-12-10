@@ -21,34 +21,34 @@ score:
         move    t1, zero                /* value counts */
         li      t6, 1
 
-.read:
+.Lread:
         lh      t2, 0(a1)               /* read value from dice */
         addi    a1, a1, 2               /* increment input pointer */
         add     t0, t0, t2              /* update total */
         slli    t2, t2, 2               /* multiply by 4 */
         sll     t3, t6, t2              /* 1 << (4 * value) */
         add     t1, t1, t3
-        bne     a1, a2, .read
+        bne     a1, a2, .Lread
 
         move    t3, zero
-        beqz    a0, .total              /* CHOICE */
+        beqz    a0, .Ltotal             /* CHOICE */
 
         li      t4, LITTLE_STRAIGHT
-        beq     a0, t4, .little_straight
+        beq     a0, t4, .Llittle_straight
 
         li      t4, BIG_STRAIGHT
-        beq     a0, t4, .big_straight
+        beq     a0, t4, .Lbig_straight
 
         li      t5, 0x001100
         li      t4, FULL_HOUSE
-        beq     a0, t4, .match
+        beq     a0, t4, .Lmatch
 
         li      t4, FOUR_OF_A_KIND
-        beq     a0, t4, .four_of_a_kind
+        beq     a0, t4, .Lfour_of_a_kind
 
         li      t5, 0x100000
         li      t4, YACHT
-        beq     a0, t4, .match
+        beq     a0, t4, .Lmatch
 
                                         /* ONES TWOS THREES FOURS FIVES SIXES */
         slli    a3, a0, 2
@@ -57,51 +57,51 @@ score:
         mul     a0, a0, t1
         ret
 
-.match:
+.Lmatch:
         srli    t1, t1, 4
         andi    t2, t1, 0xf
         slli    t2, t2, 2               /* multiply by 4 */
         sll     t2, t6, t2              /* 1 << (4 * count) */
         add     t3, t3, t2
-        bnez    t1, .match
+        bnez    t1, .Lmatch
 
         and     t3, t3, t5
-        bne     t3, t5, .zero
+        bne     t3, t5, .Lzero
 
         li      t3, YACHT
-        beq     a0, t3, .fifty
+        beq     a0, t3, .Lfifty
 
-.total:
+.Ltotal:
         move    a0, t0
         ret
 
-.four_of_a_kind:
+.Lfour_of_a_kind:
         srli    t1, t1, 4
-        beqz    t1, .zero               /* no more counts */
+        beqz    t1, .Lzero              /* no more counts */
 
         andi    t2, t1, 0x4
         addi    t3, t3, 1               /* value */
-        beqz    t2, .four_of_a_kind     /* loop as count is not 4 */
+        beqz    t2, .Lfour_of_a_kind    /* loop as count is not 4 */
 
         slli    a0, t3, 2               /* 4 * value */
         ret
 
-.little_straight:
+.Llittle_straight:
         li      t5, 0x0111110
-        beq     t1, t5, .thirty
+        beq     t1, t5, .Lthirty
 
-.zero:
+.Lzero:
         move    a0, zero
         ret
 
-.big_straight:
+.Lbig_straight:
         li      t5, 0x1111100
-        bne     t1, t5, .zero
+        bne     t1, t5, .Lzero
 
-.thirty:
+.Lthirty:
         li      a0, 30
         ret
 
-.fifty:
+.Lfifty:
         li      a0, 50
         ret

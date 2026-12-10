@@ -24,28 +24,28 @@
 
 /* extern relation_t sublist(const int32_t *list_one, size_t list_one_count, const int32_t *list_two, size_t list_two_count); */
 sublist:
-        bne     a1, a3, different_len
+        bne     a1, a3, .Ldifferent_len
 
-        beqz    a1, equal               /* empty lists are equal */
+        beqz    a1, .Lequal             /* empty lists are equal */
 
         sll     t0, a1, 2               /* size of each array, in bytes */
         add     t0, a0, t0              /* pointer to end of array one */
 
-full_scan:
+.Lfull_scan:
         lw      t3, 0(a0)               /* load array one word */
         addi    a0, a0, 4               /* increment array one pointer */
         lw      t4, 0(a2)               /* load array two word */
         addi    a2, a2, 4               /* increment array two pointer */
-        bne     t3, t4, unequal
-        bne     a0, t0, full_scan
+        bne     t3, t4, .Lunequal
+        bne     a0, t0, .Lfull_scan
 
-equal:
+.Lequal:
         li      a0, EQUAL
         ret
 
-different_len:
+.Ldifferent_len:
         li      t5, SUBLIST
-        blt     a1, a3, prepare_nested_scan
+        blt     a1, a3, .Lprepare_nested_scan
 
         li      t5, SUPERLIST
         move    t0, a0                  /* swap a0 and a2 */
@@ -55,37 +55,37 @@ different_len:
         move    a1, a3
         move    a3, t1
 
-prepare_nested_scan:
+.Lprepare_nested_scan:
                                         /* check if list one is a sublist of list two */
-        beqz    a1, prefix_match_found  /* an empty list is a sublist */
+        beqz    a1, .Lprefix_match_found /* an empty list is a sublist */
 
         sll     t0, a1, 2               /* size of array one, in bytes */
         add     t0, a0, t0              /* pointer to end of array one */
-        j       prepare_prefix_scan
+        j       .Lprepare_prefix_scan
 
-discard_list_two_head:
+.Ldiscard_list_two_head:
                                         /* drop the first element from list two, */
                                         /* and check again for a prefix match */
         addi    a2, a2, 4
         addi    a3, a3, -1
-        blt     a3, a1, unequal
+        blt     a3, a1, .Lunequal
 
-prepare_prefix_scan:
+.Lprepare_prefix_scan:
         move    t1, a0
         move    t2, a2
 
-prefix_scan:
+.Lprefix_scan:
         lw      t3, 0(t1)               /* load array one word */
         addi    t1, t1, 4               /* increment array one pointer */
         lw      t4, 0(t2)               /* load array two word */
         addi    t2, t2, 4               /* increment array two pointer */
-        bne     t3, t4, discard_list_two_head
-        bne     t1, t0, prefix_scan
+        bne     t3, t4, .Ldiscard_list_two_head
+        bne     t1, t0, .Lprefix_scan
 
-prefix_match_found:
+.Lprefix_match_found:
         move a0, t5                     /* SUBLIST or SUPERLIST */
         ret
 
-unequal:
+.Lunequal:
         li      a0, UNEQUAL
         ret

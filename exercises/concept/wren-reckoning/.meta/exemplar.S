@@ -9,12 +9,12 @@
 total_sightings:
         li      t0, 0                   # total
         li      t1, 1                   # day
-total_sightings_loop:
-        bgt     t1, a0, total_sightings_done
+.Ltotal_sightings_loop:
+        bgt     t1, a0, .Ltotal_sightings_done
         add     t0, t0, t1
         addi    t1, t1, 1
-        j       total_sightings_loop
-total_sightings_done:
+        j       .Ltotal_sightings_loop
+.Ltotal_sightings_done:
         mv      a0, t0
         ret
 
@@ -22,12 +22,12 @@ total_sightings_done:
 weeks_to_train:
         li      t0, 1                   # spotters
         li      t1, 0                   # weeks
-weeks_to_train_loop:
-        bge     t0, a0, weeks_to_train_done
+.Lweeks_to_train_loop:
+        bge     t0, a0, .Lweeks_to_train_done
         add     t0, t0, t0
         addi    t1, t1, 1
-        j       weeks_to_train_loop
-weeks_to_train_done:
+        j       .Lweeks_to_train_loop
+.Lweeks_to_train_done:
         mv      a0, t1
         ret
 
@@ -35,10 +35,10 @@ weeks_to_train_done:
 digit_count:
         li      t0, 0                   # digits
         li      t1, 10
-digit_count_loop:
+.Ldigit_count_loop:
         addi    t0, t0, 1
         div     a0, a0, t1
-        bnez    a0, digit_count_loop
+        bnez    a0, .Ldigit_count_loop
         mv      a0, t0
         ret
 
@@ -46,13 +46,13 @@ digit_count_loop:
 digit_sum:
         li      t0, 0                   # sum
         li      t1, 10
-digit_sum_loop:
-        beqz    a0, digit_sum_done
+.Ldigit_sum_loop:
+        beqz    a0, .Ldigit_sum_done
         rem     t2, a0, t1
         add     t0, t0, t2
         div     a0, a0, t1
-        j       digit_sum_loop
-digit_sum_done:
+        j       .Ldigit_sum_loop
+.Ldigit_sum_done:
         mv      a0, t0
         ret
 
@@ -60,13 +60,13 @@ digit_sum_done:
 reverse_digits:
         li      t0, 0                   # reversed
         li      t1, 10
-reverse_digits_loop:
-        beqz    a0, reverse_digits_done
+.Lreverse_digits_loop:
+        beqz    a0, .Lreverse_digits_done
         rem     t2, a0, t1
         mul     t0, t0, t1
         add     t0, t0, t2
         div     a0, a0, t1
-        j       reverse_digits_loop
-reverse_digits_done:
+        j       .Lreverse_digits_loop
+.Lreverse_digits_done:
         mv      a0, t0
         ret

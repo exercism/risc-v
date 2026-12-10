@@ -40,15 +40,15 @@ show_total:
         mv      t4, a1                  # rounds
         li      t5, 0                   # total
         li      t2, 1                   # balls in this act
-show_total_loop:
-        bgt     t2, t3, show_total_done
+.Lshow_total_loop:
+        bgt     t2, t3, .Lshow_total_done
         mv      a0, t2
         mv      a1, t4
         call    catch_count
         add     t5, t5, a0
         addi    t2, t2, 1
-        j       show_total_loop
-show_total_done:
+        j       .Lshow_total_loop
+.Lshow_total_done:
         mv      a0, t5
         mv      ra, t6
         ret
@@ -56,13 +56,13 @@ show_total_done:
 # Returns card, moved into the range 0 to 10.
 # Called with jal t5, so it returns with jr t5. Changes only a0 and t0.
 fair_mark:
-        bgez    a0, fair_mark_not_negative
+        bgez    a0, .Lfair_mark_not_negative
         li      a0, 0
-fair_mark_not_negative:
+.Lfair_mark_not_negative:
         li      t0, 10
-        ble     a0, t0, fair_mark_done
+        ble     a0, t0, .Lfair_mark_done
         mv      a0, t0
-fair_mark_done:
+.Lfair_mark_done:
         jr      t5
 
 /* extern int32_t crowd_rating(int32_t first, int32_t second, int32_t third); */

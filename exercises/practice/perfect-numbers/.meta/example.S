@@ -10,37 +10,37 @@
 classify:
         neg     t0, a0                  /* total of factors, minus number */
         move    t1, zero
-        bgtz    a0, next
+        bgtz    a0, .Lnext
 
         li      a0, INVALID
         ret
 
-check:
+.Lcheck:
         rem     t3, a0, t1
-        bnez    t3, next
+        bnez    t3, .Lnext
 
         add     t0, t0, t1
-        beq     t2, a0, next            /* is factor the square root of number? */
+        beq     t2, a0, .Lnext          /* is factor the square root of number? */
 
         div     t4, a0, t1
         add     t0, t0, t4
 
-next:
+.Lnext:
         addi    t1, t1, 1               /* candidate factor */
         mul     t2, t1, t1
-        ble     t2, a0, check
+        ble     t2, a0, .Lcheck
 
-        bgt     t0, a0, abundant
+        bgt     t0, a0, .Labundant
 
-        blt     t0, a0, deficient
+        blt     t0, a0, .Ldeficient
 
         li      a0, PERFECT
         ret
 
-abundant:
+.Labundant:
         li      a0, ABUNDANT
         ret
 
-deficient:
+.Ldeficient:
         li      a0, DEFICIENT
         ret

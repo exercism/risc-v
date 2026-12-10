@@ -27,8 +27,8 @@ Division gives two answers: the **quotient** (how many times one number goes int
 RISC-V has one instruction for each:
 
 ```asm
-div     a0, a1, a2      # a0 = a1 / a2, the quotient
-rem     a0, a1, a2      # a0 = the remainder of a1 / a2
+div     a0, a2, a3      # a0 = a2 / a3, the quotient
+rem     a1, a2, a3      # a1 = the remainder of a2 / a3
 ```
 
 For example, 17 divided by 5 is 3, with 2 left over:

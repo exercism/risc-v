@@ -34,81 +34,81 @@ translate:
         li      a6, 'y'
         sub     a2, a2, a3              /* vowels table, minus 'a' */
 
-start_word:
+.Lstart_word:
         move    t0, a1                  /* beginning of word */
         lb      t4, 0(a1)               /* first letter in word */
-        beqz    t4, return
+        beqz    t4, .Lreturn
 
         lb      t5, 1(a1)               /* second letter in word */
         add     t6, a2, t4
         lb      t6, 0(t6)               /* non-zero if first letter is a vowel or 'y' */
-        bnez    t6, check_yt
+        bnez    t6, .Lcheck_yt
 
-check_xr:
-        bne     t4, a5, consonant
+.Lcheck_xr:
+        bne     t4, a5, .Lconsonant
         li      a7, 'r'
-        bne     t5, a7, consonant
-        j       vowel                   /* Treat initial 'x' 'r' as vowel */
+        bne     t5, a7, .Lconsonant
+        j       .Lvowel                 /* Treat initial 'x' 'r' as vowel */
 
-check_yt:
-        bne     t4, a6, vowel
+.Lcheck_yt:
+        bne     t4, a6, .Lvowel
         li      a7, 't'
-        beq     t5, a7, vowel           /* Treat initial 'y' 't' as vowel */
+        beq     t5, a7, .Lvowel         /* Treat initial 'y' 't' as vowel */
 
-consonant:
+.Lconsonant:
         addi    t0, t0, 1
         move    t3, t4                  /* previous letter */
         lb      t4, 0(t0)               /* current letter in word */
-        blt     t4, a3, vowel           /* jump forward as we have reached the end of the word */
+        blt     t4, a3, .Lvowel         /* jump forward as we have reached the end of the word */
 
         add     t6, a2, t4
         lb      t6, 0(t6)               /* non-zero if current letter is a vowel or 'y' */
-        beqz    t6, consonant
+        beqz    t6, .Lconsonant
 
-        bne     t4, a4, vowel
+        bne     t4, a4, .Lvowel
         li      a7, 'q'
-        bne     t3, a7, vowel
+        bne     t3, a7, .Lvowel
         addi    t0, t0, 1               /* group 'u' after 'q' with leading consonants */
 
-vowel:
+.Lvowel:
                                         /* Letters a1 (inclusive) through t0 (exclusive) */
                                         /* will be output after the word's remaining letters. */
         move    t1, t0
-        j       check_for_remaining_letters
+        j       .Lcheck_for_remaining_letters
 
 
-copy_remaining_letters:
+.Lcopy_remaining_letters:
         addi    t1, t1, 1
         sb      t4, 0(a0)
         addi    a0, a0, 1               /* Increment output pointer */
 
-check_for_remaining_letters:
+.Lcheck_for_remaining_letters:
         lb      t4, 0(t1)
-        bge     t4, a3, copy_remaining_letters
-        j       check_for_leading_consonants
+        bge     t4, a3, .Lcopy_remaining_letters
+        j       .Lcheck_for_leading_consonants
 
 
-copy_leading_consonants:
+.Lcopy_leading_consonants:
         lb      t5, 0(a1)
         addi    a1, a1, 1
         sb      t5, 0(a0)
         addi    a0, a0, 1               /* Increment output pointer */
 
-check_for_leading_consonants:
-        bne     a1, t0, copy_leading_consonants
+.Lcheck_for_leading_consonants:
+        bne     a1, t0, .Lcopy_leading_consonants
 
-copy_ay:
+.Lcopy_ay:
         sb      a3, 0(a0)               /* 'a' */
         addi    a0, a0, 1               /* Increment output pointer */
         sb      a6, 0(a0)               /* 'y' */
         addi    a0, a0, 1               /* Increment output pointer */
-        beqz    t4, return              /* Check for null terminator */
+        beqz    t4, .Lreturn            /* Check for null terminator */
 
         sb      t4, 0(a0)               /* Output space between words */
         addi    a0, a0, 1               /* Increment output pointer */
         addi    a1, t1, 1               /* Start of next word */
-        j       start_word
+        j       .Lstart_word
 
-return:
+.Lreturn:
         sb      zero, 0(a0)
         ret

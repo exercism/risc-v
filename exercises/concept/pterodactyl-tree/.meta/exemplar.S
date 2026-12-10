@@ -11,10 +11,10 @@
 
 /* extern int32_t colony_size(int32_t generations); */
 colony_size:
-        bnez    a0, colony_size_recurse
+        bnez    a0, .Lcolony_size_recurse
         li      a0, 1                   # no generations: just the founder
         ret
-colony_size_recurse:
+.Lcolony_size_recurse:
         addi    sp, sp, -16
         sw      ra, 12(sp)
 
@@ -30,9 +30,9 @@ colony_size_recurse:
 /* extern int32_t band_total(int32_t band); */
 band_total:
         li      t0, 10
-        bge     a0, t0, band_total_recurse
+        bge     a0, t0, .Lband_total_recurse
         ret                             # a single digit is its own total
-band_total_recurse:
+.Lband_total_recurse:
         addi    sp, sp, -16
         sw      ra, 12(sp)
         sw      s0, 8(sp)
@@ -50,10 +50,10 @@ band_total_recurse:
 /* extern int32_t climbing_routes(int32_t ledges); */
 climbing_routes:
         li      t0, 1
-        bgt     a0, t0, climbing_routes_recurse
+        bgt     a0, t0, .Lclimbing_routes_recurse
         li      a0, 1                   # 0 or 1 ledges: one route
         ret
-climbing_routes_recurse:
+.Lclimbing_routes_recurse:
         addi    sp, sp, -16
         sw      ra, 12(sp)
         sw      s0, 8(sp)
@@ -75,9 +75,9 @@ climbing_routes_recurse:
 
 /* extern int32_t count_family(const struct pterodactyl *root); */
 count_family:
-        bnez    a0, count_family_recurse
+        bnez    a0, .Lcount_family_recurse
         ret                             # nobody here: a0 is already 0
-count_family_recurse:
+.Lcount_family_recurse:
         addi    sp, sp, -16
         sw      ra, 12(sp)
         sw      s0, 8(sp)
@@ -100,9 +100,9 @@ count_family_recurse:
 
 /* extern int32_t count_generations(const struct pterodactyl *root); */
 count_generations:
-        bnez    a0, count_generations_recurse
+        bnez    a0, .Lcount_generations_recurse
         ret                             # nobody here: no generations
-count_generations_recurse:
+.Lcount_generations_recurse:
         addi    sp, sp, -16
         sw      ra, 12(sp)
         sw      s0, 8(sp)
@@ -114,9 +114,9 @@ count_generations_recurse:
         mv      s1, a0
         lw      a0, 8(s0)
         call    count_generations       # generations below the second chick
-        bge     a0, s1, count_generations_deeper
+        bge     a0, s1, .Lcount_generations_deeper
         mv      a0, s1                  # the first chick's line is longer
-count_generations_deeper:
+.Lcount_generations_deeper:
         addi    a0, a0, 1               # and this pterodactyl's generation
 
         lw      s1, 4(sp)
@@ -127,9 +127,9 @@ count_generations_deeper:
 
 /* extern int32_t largest_wingspan(const struct pterodactyl *root); */
 largest_wingspan:
-        bnez    a0, largest_wingspan_recurse
+        bnez    a0, .Llargest_wingspan_recurse
         ret                             # nobody here: 0
-largest_wingspan_recurse:
+.Llargest_wingspan_recurse:
         addi    sp, sp, -16
         sw      ra, 12(sp)
         sw      s0, 8(sp)

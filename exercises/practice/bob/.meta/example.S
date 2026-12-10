@@ -16,54 +16,54 @@ response:
         li      t4, '?'
         li      t5, ' '
         li      t6, 26
-        j       .read
+        j       .Lread
 
-.upper:
+.Lupper:
         addi    t2, t2, 1               /* increment upper case count */
 
-.read:
+.Lread:
         lb      t0, 0(a0)
         addi    a0, a0, 1
-        beqz    t0, .select_response
+        beqz    t0, .Lselect_response
 
-        ble     t0, t5, .read
+        ble     t0, t5, .Lread
 
         move    t1, t0                  /* non-whitespace character */
         addi    t0, t0, -'A'
-        bltu    t0, t6, .upper
+        bltu    t0, t6, .Lupper
 
         addi    t0, t0, -32
-        bgeu    t0, t6, .read
+        bgeu    t0, t6, .Lread
 
         addi    t3, t3, 1               /* increment lower case count */
-        j       .read
+        j       .Lread
 
-.select_response:
-        beqz    t1, .silence
+.Lselect_response:
+        beqz    t1, .Lsilence
 
-        bnez    t3, .not_yell           /* does the input contain lower case letters? */
-        beqz    t2, .not_yell           /* does the input contain no upper case letters? */
+        bnez    t3, .Lnot_yell          /* does the input contain lower case letters? */
+        beqz    t2, .Lnot_yell          /* does the input contain no upper case letters? */
 
-        beq     t1, t4, .calm
+        beq     t1, t4, .Lcalm
 
         la      a0, whoa
         ret
 
-.calm:
+.Lcalm:
         la      a0, calm
         ret
 
 
-.not_yell:
-        beq     t1, t4, .sure
+.Lnot_yell:
+        beq     t1, t4, .Lsure
 
         la      a0, whatever
         ret
 
-.sure:
+.Lsure:
         la      a0, sure
         ret
 
-.silence:
+.Lsilence:
         la      a0, fine
         ret

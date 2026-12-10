@@ -12,62 +12,62 @@ rows:
         move    t2, a2
         li      t3, 1
 
-.row:
+.Lrow:
         move    t4, t0
-        beqz    t4, .skip_left
+        beqz    t4, .Lskip_left
 
-.left:
+.Lleft:
         sb      a3, 0(a0)
         addi    a0, a0, 1
         addi    t4, t4, -1
-        bnez    t4, .left
+        bnez    t4, .Lleft
 
-.skip_left:
+.Lskip_left:
         sb      t2, 0(a0)
         addi    a0, a0, 1
 
         move    t4, t1
-        beqz    t4, .skip_middle
+        beqz    t4, .Lskip_middle
 
-.middle:
+.Lmiddle:
         sb      a3, 0(a0)
         addi    a0, a0, 1
         addi    t4, t4, -1
-        bnez    t4, .middle
+        bnez    t4, .Lmiddle
 
-.skip_middle:
+.Lskip_middle:
         sb      t2, -1(a0)
 
         move    t4, t0
-        beqz    t4, .skip_right
+        beqz    t4, .Lskip_right
 
-.right:
+.Lright:
         sb      a3, 0(a0)
         addi    a0, a0, 1
         addi    t4, t4, -1
-        bnez    t4, .right
+        bnez    t4, .Lright
 
-.skip_right:
+.Lskip_right:
         sb      a4, 0(a0)
         addi    a0, a0, 1
 
-        bnez    t1, .step
+        bnez    t1, .Lstep
 
-        beq     a1, a2, .return
+        beq     a1, a2, .Lreturn
 
-        blt     t3, zero, .return
+        blt     t3, zero, .Lreturn
 
-.step:
+.Lstep:
         sub     t0, t0, t3
         add     t1, t1, t3
         add     t1, t1, t3
         add     t2, t2, t3
 
-        bnez    t0, .row
+        bnez    t0, .Lrow
 
         li      t3, -1
-        j       .row
+        j       .Lrow
 
-.return:
+.Lreturn:
         sb      zero, 0(a0)
         ret

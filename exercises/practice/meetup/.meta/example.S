@@ -52,11 +52,11 @@ leap_year:
         move    t2, a1
         li      t0, 100
         rem     t1, t2, t0
-        bnez    t1, .test
+        bnez    t1, .Ltest
 
         div     t2, t2, t0
 
-.test:
+.Ltest:
         andi    a0, t2, 3
         slti    a0, a0, 1
         ret
@@ -65,7 +65,7 @@ leap_year:
 /* int days_in_month(void *unused, int year, int month); */
 days_in_month:
         li      t0, 2
-        beq     a2, t0, .february
+        beq     a2, t0, .Lfebruary
 
         la      t1, offset_array
         slli    t2, a2, 1               /* month * sizeof(hword) */
@@ -75,7 +75,7 @@ days_in_month:
         sub     a0, a0, t3
         ret
 
-.february:
+.Lfebruary:
         move    t3, ra
         call    leap_year
         add     a0, a0, 28
@@ -97,12 +97,12 @@ day_of_week:
         move    t2, a2                  /* month */
         move    t1, a1                  /* year */
         li      t0, 2
-        bgt     t2, t0, .read_offset
+        bgt     t2, t0, .Lread_offset
 
         addi    t2, t2, 12              /* Consider January and February to be the 13th and 14th months of */
         addi    t1, t1, -1              /* the previous year */
 
-.read_offset:
+.Lread_offset:
         slli    t2, t2, 1               /* (adjusted month) * sizeof(hword) */
         la      t0, offset_array
         add     t0, t0, t2
@@ -138,11 +138,11 @@ meetup:
         call    day_of_week
 
         sub     a4, a4, a0              /* delta: requested day of week minus current day of week */
-        ble     a4, zero, .print
+        ble     a4, zero, .Lprint
 
         addi    a4, a4, -7              /* if delta was positive, subtract 7 */
 
-.print:
+.Lprint:
         add     a3, t4, a4              /* required day of month */
         move    a0, t6
         move    ra, t5

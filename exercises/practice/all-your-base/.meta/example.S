@@ -23,41 +23,41 @@
 /* extern int rebase(int32_t in_base, const int32_t *in_digits, int in_digit_count, int32_t out_base, int32_t *out_digits); */
 rebase:
         li      t5, 1
-        ble     a0, t5, bad_base        /* input base must be at least 2 */
-        ble     a3, t5, bad_base        /* output base must be at least 2 */
+        ble     a0, t5, .Lbad_base      /* input base must be at least 2 */
+        ble     a3, t5, .Lbad_base      /* output base must be at least 2 */
 
         move    t0, zero                /* number before any digits seen */
         move    t1, a1                  /* pointer to input digit */
         sll     t2, a2, 2               /* num bytes occupied by input digits */
         add     t2, a1, t2              /* end of input digits */
-        beq     t1, t2, end_input       /* if there are no input digits, jump ahead */
+        beq     t1, t2, .Lend_input     /* if there are no input digits, jump ahead */
 
-read_input:
+.Lread_input:
         lw      t3, 0(t1)               /* read current digit */
-        bltz     t3, bad_digit          /* each digit must be non-negative */
-        bge     t3, a0, bad_digit       /* and must be smaller than the input base */
+        bltz     t3, .Lbad_digit        /* each digit must be non-negative */
+        bge     t3, a0, .Lbad_digit     /* and must be smaller than the input base */
         mul     t0, t0, a0              /* number *= input base */
         add     t0, t0, t3              /* number += digit */
         addi    t1, t1, 4               /* advance input pointer */
-        bne     t1, t2, read_input      /* repeat while there are more digits */
+        bne     t1, t2, .Lread_input    /* repeat while there are more digits */
 
-end_input:
+.Lend_input:
         move    t1, a4                  /* prepare to overwrite digits */
 
                                         /* We initially generate the digits in reverse order. */
-generate:
+.Lgenerate:
         rem      t3, t0, a3             /* remainder becomes an output digit */
         div      t0, t0, a3             /* overwrite number with quotient */
         sw      t3, 0(t1)               /* store digit */
         addi    t1, t1, 4               /* advance output pointer */
-        bnez     t0, generate           /* repeat while there are more digits */
+        bnez     t0, .Lgenerate         /* repeat while there are more digits */
 
         sub     a0, t1, a4              /* num bytes occupied by output digits */
         srl     a0, a0, 2               /* number of output digits */
 
-reverse:
+.Lreverse:
         addi    t1, t1, -4              /* last digit not yet reversed */
-        beq     a4, t1, return          /* when pointers meet, we are done */
+        beq     a4, t1, .Lreturn        /* when pointers meet, we are done */
 
         lw      t3, 0(a4)               /* swap the digits */
         lw      t4, 0(t1)
@@ -65,15 +65,15 @@ reverse:
         sw      t4, 0(a4)
 
         addi    a4, a4, 4               /* first digit not yet reversed */
-        bne     a4, t1, reverse         /* when pointers meet, we are done */
+        bne     a4, t1, .Lreverse       /* when pointers meet, we are done */
 
-return:
+.Lreturn:
         ret
 
-bad_base:
+.Lbad_base:
         li      a0, BAD_BASE
         ret
 
-bad_digit:
+.Lbad_digit:
         li      a0, BAD_DIGIT
         ret

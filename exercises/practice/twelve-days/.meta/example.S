@@ -34,7 +34,7 @@ copy:
 
 /* char *copy_n(char *dest, void *, void *, const char *source, size_t length); */
 copy_n:
-        beqz    a4, .copy_n_return
+        beqz    a4, .Lreturn
 
         lb      t0, 0(a3)
         addi    a3, a3, 1
@@ -43,7 +43,7 @@ copy_n:
         addi    a4, a4, -1
         j       copy_n
 
-.copy_n_return:
+.Lreturn:
         jalr    zero, 0(t6)             /* return */
 
 

@@ -31,7 +31,7 @@ recite:
         add     a1, t4, a1              /* pointer into table for current verse */
         add     a2, t4, a2              /* pointer into table after end verse */
 
-line:
+.Lline:
         lb      t0, 0(t5)               /* Copy "This is" */
         sb      t0, 0(a0)
         lb      t0, 1(t5)
@@ -51,18 +51,18 @@ line:
         lh      t3, 0(a1)
         add     t3, t5, t3
 
-copy_string:
+.Lcopy_string:
                                         /* copy string from source t3 to destination a0 */
         lb      t0, 0(t3)               /* load source byte */
         sb      t0, 0(a0)               /* write byte to destination */
         addi    t3, t3, 1               /* increment souce pointer */
         addi    a0, a0, 1               /* increment destination pointer */
-        bnez     t0, copy_string        /* repeat until we have reached null terminator */
+        bnez     t0, .Lcopy_string      /* repeat until we have reached null terminator */
 
         addi    a0, a0, -1              /* decrement destination pointer, */
                                         /* ready to append other strings */
 
         add     a1, a1, 2
-        bne     a1, a2, line
+        bne     a1, a2, .Lline
 
         ret
