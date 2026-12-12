@@ -365,7 +365,8 @@
           "lookup-tables"
         ],
         "prerequisites": [
-          "data-section"
+          "data-section",
+          "constants"
         ],
         "status": "beta"
       },
@@ -378,8 +379,9 @@
         ],
         "prerequisites": [
           "pointer-arrays",
-          "functions",
-          "data-section"
+          "data-section",
+          "constants",
+          "stack"
         ],
         "status": "beta"
       },
@@ -755,6 +757,17 @@
         "prerequisites": [
           "strings",
           "data-section"
+        ],
+        "difficulty": 4
+      },
+      {
+        "slug": "grains",
+        "name": "Grains",
+        "uuid": "042ca2ae-8d3b-45a3-931a-1ec6f9e29e89",
+        "practices": [],
+        "prerequisites": [
+          "64-bit-integers",
+          "shifts"
         ],
         "difficulty": 4
       },
@@ -1339,9 +1352,7 @@
         "prerequisites": [
           "functions",
           "lookup-tables",
-          "data-section",
-          "multiplication-and-division",
-          "constants"
+          "multiplication-and-division"
         ],
         "difficulty": 7
       },
@@ -1449,7 +1460,12 @@
         "uuid": "c99c380c-cbaf-478f-850a-f3cb90aa4263",
         "practices": [],
         "prerequisites": [
-          "basics"
+          "bit-manipulation-extension",
+          "jump-tables",
+          "local-arrays",
+          "lookup-tables",
+          "vector-permutations",
+          "vector-strings"
         ],
         "difficulty": 9
       },

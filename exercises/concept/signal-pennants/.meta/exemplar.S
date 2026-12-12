@@ -1,3 +1,5 @@
+.equ ALPHABET_SIZE, 26                  # the number of letters, A to Z
+
 .section .rodata
 word_lengths:                           # the length of each code word, A to Z
         .byte   4, 5, 7, 5, 4, 7, 4, 5, 5       # Alfa to India
@@ -84,7 +86,7 @@ set_sizes:                              # the number of colours in each set from
 /* extern int32_t phonetic_length(char letter); */
 phonetic_length:
         addi    t0, a0, -'A'            # t0 = 0 for 'A', up to 25 for 'Z'
-        li      t1, 26
+        li      t1, ALPHABET_SIZE
         bgeu    t0, t1, .Lphonetic_length_none
         la      t1, word_lengths
         add     t1, t1, t0
@@ -124,7 +126,7 @@ colour_count:
 spell_length:
         li      t0, 0                   # t0 = total = 0
         la      t1, word_lengths
-        li      t2, 26
+        li      t2, ALPHABET_SIZE
 .Lspell_length_loop:
         lbu     t3, 0(a0)               # t3 = the current character
         beqz    t3, .Lspell_length_done

@@ -1,3 +1,6 @@
+.equ OPERATOR_COUNT, 4                  # the number of operator codes
+.equ STEP_COUNT, 4                      # the number of step codes
+
 .section .rodata
 symbols:                                # the symbol for each operator code
         .ascii  "+-*/"
@@ -24,7 +27,7 @@ program_steps:                          # the code for each step of a program
 
 /* extern char operator_symbol(int32_t op); */
 operator_symbol:
-        li      t0, 4
+        li      t0, OPERATOR_COUNT
         bgeu    a0, t0, .Loperator_symbol_unknown
         la      t1, symbols
         add     t1, t1, a0
@@ -36,7 +39,7 @@ operator_symbol:
 
 /* extern int32_t calculate(int32_t op, int32_t a, int32_t b); */
 calculate:
-        li      t0, 4
+        li      t0, OPERATOR_COUNT
         bgeu    a0, t0, .Lcalculate_unknown
         slli    t1, a0, 2
         la      t2, operations
@@ -76,7 +79,7 @@ run_program:
         add     t0, a0, t0              # t0 = end of codes
         mv      t1, a2                  # t1 = the dial's value
         la      t2, program_steps
-        li      t3, 4                   # the number of step codes
+        li      t3, STEP_COUNT
 .Lrun_program_loop:
         beq     a0, t0, .Lrun_program_done
         lw      t4, 0(a0)               # t4 = the current code
@@ -112,7 +115,7 @@ apply:
 
 /* extern binary_op operation(int32_t op); */
 operation:
-        li      t0, 4
+        li      t0, OPERATOR_COUNT
         bgeu    a0, t0, .Loperation_unknown
         slli    t1, a0, 2
         la      t2, operations
